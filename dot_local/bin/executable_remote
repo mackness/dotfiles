@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Open a PR or the current branch in the browser via gh cli.
+#   remote <n>   open PR #<n> (or PR url/branch)
+#   remote       open the current branch's PR if one exists, else the branch
+
+if ! git rev-parse --git-dir > /dev/null 2>&1; then
+  echo "Error: Not in a git repository"
+  exit 1
+fi
+
+if [[ -n "$1" ]]; then
+  gh pr view "$1" --web
+  exit
+fi
+
+branch=$(git branch --show-current)
+if [[ -z "$branch" ]]; then
+  echo "Error: Could not determine current branch"
+  exit 1
+fi
+
+if gh pr view "$branch" --json url > /dev/null 2>&1; then
+  echo "Opening PR for branch '$branch' in new window..."
+  gh pr view "$branch" --web
+else
+  echo "No associated PR found. Opening branch '$branch' in new window..."
+  gh browse --branch "$branch"
+fi

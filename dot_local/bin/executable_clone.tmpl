@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Clone a CK repo. Defaults to the sesh .bare worktree layout:
+#   ~/dev/<repo>/{.bare, <default-branch>/}
+# Use --flat / -f for a plain single-dir clone (old behavior).
+# Usage:
+#   clone <repo>            # bare layout
+#   clone --flat <repo>     # plain git clone into ~/dev/<repo>
+
+flat=0
+if [[ "$1" == "--flat" || "$1" == "-f" ]]; then
+  flat=1; shift
+fi
+
+repo="$1"
+if [[ -z "$repo" ]]; then
+  echo "Usage: clone [--flat|-f] <repo>"
+  exit 1
+fi
+
+url="{{ .gitCloneBase }}/$repo"
+name="${repo%.git}"; name="${name##*/}"
+dest="$HOME/dev/$name"
+
+if (( flat )); then
+  git clone "$url" "$dest"
+  exit $?
+fi
+
+if [[ -e "$dest" ]]; then
+  echo "Error: $dest already exists"
+  exit 1
+fi
+
+echo "Cloning '$repo' into .bare layout at $dest"
+mkdir -p "$dest" || exit 1
+if ! git clone --bare "$url" "$dest/.bare"; then
+  echo "Error: bare clone failed"
+  rmdir "$dest" 2>/dev/null
+  exit 1
+fi
+
+# Make the bare repo fetch like a normal clone, then point worktrees at it.
+git --git-dir="$dest/.bare" config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
+git --git-dir="$dest/.bare" fetch origin
+echo "gitdir: ./.bare" > "$dest/.git"
+
+# Check out the default branch as the first worktree.
+def=$(git --git-dir="$dest/.bare" symbolic-ref --short HEAD 2>/dev/null)
+def="${def:-master}"
+git -C "$dest" worktree add "$def" "$def"
+echo "Done: $dest/$def"

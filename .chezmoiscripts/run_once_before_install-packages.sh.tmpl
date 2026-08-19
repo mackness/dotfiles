@@ -1,0 +1,87 @@
+#!/bin/bash
+set -euo pipefail
+
+{{ if eq .chezmoi.os "darwin" -}}
+
+# Install packages via Brewfile
+brew bundle --file=/dev/stdin <<EOF
+# CLI tools
+brew "tmux"
+brew "fzf"
+brew "bat"
+brew "ripgrep"
+brew "tree"
+brew "starship"
+brew "neovim"
+brew "gh"
+brew "lazygit"
+
+# Tmux session manager
+brew "tmuxinator"
+brew "sesh"
+
+# Directory jumper (powers sesh's zoxide picker)
+brew "zoxide"
+
+# Per-directory environment variables (e.g. shared build caches across worktrees)
+brew "direnv"
+
+# Java version manager
+brew "jenv"
+
+# Fonts
+cask "font-jetbrains-mono-nerd-font"
+
+# Scala/Coursier
+tap "coursier/formulas"
+brew "coursier/formulas/coursier"
+EOF
+
+# Pin neovim so a bare `brew upgrade` can't replace the runtime under
+# long-running nvim sessions; upgrade explicitly with `brew upgrade neovim`
+brew list --pinned | grep -qx "neovim" || brew pin neovim
+
+# Set up Coursier (Scala toolchain)
+if command -v cs &>/dev/null; then
+    echo "Running cs setup..."
+    cs setup --yes
+fi
+
+# Install Oh My Zsh if missing
+if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    echo "Installing Oh My Zsh..."
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+fi
+
+# Install Oh My Zsh plugins
+ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+
+if [ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]; then
+    git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
+fi
+
+if [ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]; then
+    git clone https://github.com/zsh-users/zsh-syntax-highlighting "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
+fi
+
+# Install Rust/Cargo if missing
+if ! command -v cargo &>/dev/null; then
+    echo "Installing Rust..."
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+fi
+
+# Install tree-sitter CLI (needed by nvim-treesitter)
+if ! command -v tree-sitter &>/dev/null; then
+    echo "Installing tree-sitter CLI..."
+    cargo install tree-sitter-cli
+fi
+
+# Install NVM if missing
+if [ ! -d "$HOME/.nvm" ]; then
+    echo "Installing NVM..."
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+fi
+
+# NOTE: TPM install + tmux plugin bootstrap lives in
+# run_onchange_after_install-tmux-plugins.sh.tmpl, which also runs on a fresh apply.
+{{ end -}}

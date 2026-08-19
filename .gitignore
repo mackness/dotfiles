@@ -1,0 +1,7 @@
+# Editor
+.idea
+.vscode
+
+# Claude
+.claude
+.mcp.json

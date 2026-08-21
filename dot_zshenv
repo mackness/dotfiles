@@ -1,7 +1,3 @@
-# ~/.zshenv — sourced by every zsh (interactive, non-interactive, and scripts),
-# before ~/.zshrc. Environment variables only; interactive setup (prompt,
-# plugins, aliases, keybindings) belongs in ~/.zshrc.
-
 . "$HOME/.cargo/env"
 
 # Google Cloud / Drive

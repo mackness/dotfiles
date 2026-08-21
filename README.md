@@ -12,7 +12,7 @@ My personal dev environment based on [Neovim](https://neovim.io/), [Tmux](https:
 
 # Usage
 
-Install Chezmoi and apply dotfiles on a fresh machine run
+Install Chezmoi and apply dotfiles on a fresh machine
 ```sh
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply mackness
 ```
@@ -22,7 +22,7 @@ After making edits to files apply the changes on the local machine
 chezmoi apply
 ```
 
-Commit and push changes to the remote repo
+Commit and push changes to the remote repo:
 ```sh
 chezmoi git add .
 chezmoi git -- commit -m "example commit message"

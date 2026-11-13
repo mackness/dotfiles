@@ -166,6 +166,8 @@ return {
       'nvim-lua/plenary.nvim',
       'nvim-treesitter/nvim-treesitter',
       'nvim-neotest/neotest-python',
+      -- JUnit 5 via jdtls classpath; run `:NeotestJava setup` once to fetch the JUnit console jar
+      { 'rcasia/neotest-java', dependencies = { 'mfussenegger/nvim-jdtls', 'mfussenegger/nvim-dap' } },
     },
     keys = {
       { '<leader>nt', function() require('neotest').run.run() end, desc = 'Neotest: Run nearest' },
@@ -183,6 +185,7 @@ return {
             args = { '--tb=short', '-q' },
             dap = { justMyCode = false },
           },
+          require('neotest-java') {},
         },
       }
     end,

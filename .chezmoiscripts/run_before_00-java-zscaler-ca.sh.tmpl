@@ -1,0 +1,52 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+# Trust the Zscaler root CA in every user-owned JDK.
+#
+# Zscaler intercepts TLS; non-Java tools trust it via the device-managed
+# /etc/ssl/certs/ca-bundle.pem, but each JDK has its own cacerts trust store, so
+# JVM tools (coursier `cs setup`, sbt, Gradle, Metals, jdtls) fail with PKIX errors.
+# Fix from #scala-ck (Bradley Marker, 2026-08-11).
+#
+# Runs on every apply (named 00- so it runs before install-packages' `cs setup`):
+# idempotent, and catches JDKs installed or upgraded since the last apply.
+# No-op on machines without the Zscaler root CA in the System keychain.
+# JDKs under /Library need sudo and are skipped (reported, not modified).
+set -euo pipefail
+
+cert_name="Zscaler Root CA"
+alias_name="zscaler-root-ca"
+
+pem=$(security find-certificate -c "$cert_name" -p /Library/Keychains/System.keychain 2>/dev/null || true)
+[[ -n "$pem" ]] || exit 0
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+printf '%s\n' "$pem" > "$tmp/zscaler-root.pem"
+fingerprint=$(openssl x509 -in "$tmp/zscaler-root.pem" -noout -fingerprint -sha256 | cut -d= -f2)
+
+shopt -s nullglob
+for jdk in "$HOME"/Library/Java/JavaVirtualMachines/*.jdk /Library/Java/JavaVirtualMachines/*.jdk; do
+  home="$jdk/Contents/Home"
+  keytool="$home/bin/keytool"
+  [[ -x "$keytool" ]] || continue
+
+  # JDK 9+: lib/security/cacerts; JDK 8: jre/lib/security/cacerts
+  cacerts="$home/lib/security/cacerts"
+  [[ -f "$cacerts" ]] || cacerts="$home/jre/lib/security/cacerts"
+  [[ -f "$cacerts" ]] || continue
+
+  # Already trusted (under any alias)?
+  if "$keytool" -list -keystore "$cacerts" -storepass changeit 2>/dev/null | grep -qi "$fingerprint"; then
+    continue
+  fi
+
+  if [[ ! -w "$cacerts" ]]; then
+    echo "java-zscaler-ca: skipping $(basename "$jdk") (not writable; import manually with sudo keytool)"
+    continue
+  fi
+
+  "$keytool" -importcert -noprompt -trustcacerts -alias "$alias_name" \
+    -file "$tmp/zscaler-root.pem" -keystore "$cacerts" -storepass changeit >/dev/null 2>&1
+  echo "java-zscaler-ca: added $cert_name to $(basename "$jdk")"
+done
+{{ end -}}

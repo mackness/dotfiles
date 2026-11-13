@@ -5,3 +5,10 @@
 # Claude
 .claude
 .mcp.json
+
+# Local-only: contain hardcoded secrets. Applied by chezmoi, never committed.
+dot_zprofile
+dot_zshenv
+
+# Python virtualenv
+.venv/

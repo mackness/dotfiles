@@ -1,9 +1,0 @@
-. "$HOME/.cargo/env"
-
-# Google Cloud / Drive
-export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.config/gcloud/service-account.json"
-export SERVICE_ACCOUNT_PATH="$GOOGLE_APPLICATION_CREDENTIALS"
-export DRIVE_FOLDER_ID="0AJik2xUZueyiUk9PVA"
-
-# Don't let iTerm2 shell integration add prompt marks (conflicts with starship)
-export ITERM2_SQUELCH_MARK=1

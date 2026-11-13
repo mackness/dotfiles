@@ -10,7 +10,7 @@ dir_length = 2
 # Layout: nvim (top ~60%) + cc (bottom ~40%) in one window.
 # Uses the full claude command, NOT the `cc` alias — startup runs in a
 # non-interactive shell where .zshrc aliases don't exist.
-startup_command = "tmux split-window -v -l 40% -d 'claude --dangerously-skip-permissions'; nvim ."
+startup_command = "tmux split-window -v -l 40% -d 'claude --model opus --dangerously-skip-permissions'; nvim ."
 
 # Cross-machine pins -----------------------------------------------------------
 [[session]]

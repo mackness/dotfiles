@@ -244,7 +244,7 @@ require('lazy').setup({
             .. '{_A.REV}/'
             .. '{_A.FILE}?plain=1'
             .. '#L{_A.LSTART}'
-            .. '{_A.LEND}',
+            .. "{(_A.LEND > _A.LSTART and ('-L' .. _A.LEND) or '')}",
         },
       },
     },
@@ -293,6 +293,7 @@ require('lazy').setup({
         { '<leader>g', group = '[G]it' },
         { '<leader>d', group = '[D]ebug' },
         { '<leader>n', group = '[N]eotest' },
+        { '<leader>j', group = '[J]ava / Gradle', mode = { 'n', 'x' } },
         { '<leader>x', group = 'Diagnostics' },
       },
     },
@@ -621,6 +622,13 @@ require('lazy').setup({
         'typos-lsp', -- Spell checking LSP (Mason name differs from lspconfig name)
         'yaml-language-server', -- YAML LSP (Mason name differs from lspconfig name)
         'ruff', -- Python linter/formatter LSP
+        -- Java: jdtls is started by nvim-jdtls (lua/custom/plugins/java.lua), not vim.lsp.enable
+        'jdtls',
+        'java-debug-adapter', -- jdtls bundle: debugging
+        'java-test', -- jdtls bundle: JUnit runs/debug
+        'google-java-format', -- manual format only (<leader>cf); repo enforces no Java style
+        -- No gradle-language-server: Mason's package (vscode-gradle 3.17.3) can't run standalone
+        -- (jar has no main manifest; main class expects VS Code-supplied args).
         -- You can add other tools here that you want Mason to install
       })
 
@@ -736,6 +744,7 @@ require('lazy').setup({
         markdown = { 'prettier' },
         json = { 'prettier' },
         python = { 'ruff_fix', 'ruff_organize_imports', 'ruff_format' },
+        java = { 'google-java-format' },
       },
     },
   },
@@ -898,7 +907,7 @@ require('lazy').setup({
       }
     end,
     config = function()
-      local filetypes = { 'bash', 'c', 'diff', 'html', 'javascript', 'json', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'query', 'rust', 'scala', 'toml', 'tsx', 'typescript', 'vim', 'vimdoc', 'yaml' }
+      local filetypes = { 'bash', 'c', 'diff', 'groovy', 'html', 'java', 'javascript', 'json', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'properties', 'python', 'query', 'rust', 'scala', 'toml', 'tsx', 'typescript', 'vim', 'vimdoc', 'xml', 'yaml' }
       require('nvim-treesitter').install(filetypes)
       -- pcdl is installed manually via tree-sitter-pcdl/install-nvim.sh
       local all_filetypes = vim.list_extend(vim.deepcopy(filetypes), { 'pcdl' })
@@ -952,10 +961,10 @@ require('lazy').setup({
     },
   },
 
-  { -- Scala LSP via Metals
+  { -- Scala LSP via Metals (Java is owned by jdtls: lua/custom/plugins/java.lua)
     'scalameta/nvim-metals',
     dependencies = { 'nvim-lua/plenary.nvim' },
-    ft = { 'scala', 'sbt', 'java' },
+    ft = { 'scala', 'sbt' },
     opts = function()
       local metals_config = require('metals').bare_config()
       metals_config.settings = {
@@ -967,7 +976,7 @@ require('lazy').setup({
         -- classes are compiled for Java 21 (class file v65); a Bloop daemon
         -- running on an older JDK (e.g. a shared ScalaCli daemon on JDK 17)
         -- can't read those class files, which forces slow full recompiles.
-        javaHome = vim.env.JAVA_HOME or '/Library/Java/JavaVirtualMachines/amazon-corretto-21.jdk/Contents/Home',
+        javaHome = vim.env.JAVA_HOME or require('custom.jdk').jdk21,
       }
       metals_config.capabilities = require('blink.cmp').get_lsp_capabilities()
       return metals_config

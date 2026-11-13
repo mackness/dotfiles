@@ -43,8 +43,22 @@ brew list --pinned | grep -qx "neovim" || brew pin neovim
 
 # Set up Coursier (Scala toolchain)
 if command -v cs &>/dev/null; then
+    # Homebrew's `cs` is a GraalVM native image with a trust store baked in at build
+    # time, so it ignores JDK cacerts. Behind Zscaler, point it at a JDK trust store
+    # that run_before_00-java-zscaler-ca.sh has already taught to trust Zscaler.
+    cs_opts=()
+    if security find-certificate -c "Zscaler Root CA" /Library/Keychains/System.keychain &>/dev/null; then
+        for ts in "$HOME"/Library/Java/JavaVirtualMachines/*.jdk/Contents/Home/lib/security/cacerts; do
+            [[ -f "$ts" ]] || continue
+            if "${ts%/lib/security/cacerts}/bin/keytool" -list -keystore "$ts" -storepass changeit -alias zscaler-root-ca &>/dev/null; then
+                cs_opts=("-J-Djavax.net.ssl.trustStore=$ts")
+                break
+            fi
+        done
+    fi
     echo "Running cs setup..."
-    cs setup --yes
+    # ${arr[@]+...}: an empty array trips `set -u` in macOS's bash 3.2
+    cs setup --yes ${cs_opts[@]+"${cs_opts[@]}"}
 fi
 
 # Install Oh My Zsh if missing

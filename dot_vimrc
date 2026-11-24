@@ -16,9 +16,15 @@ filetype plugin indent on
 " Appearance and Usability
 " =============================================================================
 
-" Set a color scheme. You can download and install new ones.
-" You can try other built-in schemes like 'default', 'darkblue', 'desert', etc.
-" colorscheme desert
+" Truecolor, so the colorscheme's hex colors render exactly. Vim only knows the
+" RGB escape codes for xterm-like TERMs, so spell them out for tmux-256color.
+set termguicolors
+let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+
+" Matches Neovim's vscode.nvim (dark); generated from its highlight groups
+" into ~/.vim/colors/vscode.vim.
+colorscheme vscode
 
 " Absolute number on the current line, relative for the others.
 set number relativenumber

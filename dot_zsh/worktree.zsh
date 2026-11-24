@@ -1,0 +1,114 @@
+# Worktree utils — sourced from ~/.zshrc
+
+# worktree [-s] <name> [branch]
+# Add a worktree at <repo>/<name> in a .bare-layout repo (~/dev/<repo>/{.bare,<name>/}).
+# <branch> defaults to <name>; it is created from HEAD if it doesn't exist yet.
+# -s  also create and attach to a sesh session rooted at the new worktree.
+worktree() {
+  local -a sesh
+  zparseopts -D -E s=sesh
+
+  local name=$1 branch=${2:-$1}
+  if [[ -z "$name" ]]; then
+    echo "usage: worktree [-s] <name> [branch]" >&2
+    return 1
+  fi
+
+  local common
+  common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
+  if [[ ${common:t} != .bare ]]; then
+    echo "worktree: not a .bare-layout repo ($common)" >&2
+    return 1
+  fi
+  local dir=${common:h}/$name
+
+  if git show-ref --verify --quiet "refs/heads/$branch" ||
+     git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+    git worktree add "$dir" "$branch" || return 1
+  else
+    git worktree add "$dir" -b "$branch" || return 1
+  fi
+
+  if (( $#sesh )); then
+    sesh connect "$dir"
+  fi
+}
+
+# worktree-rm [-f] <name>
+# Remove the worktree at <repo>/<name>, delete the branch it had checked out,
+# and kill its sesh/tmux session (<repo>/<name>).
+# -f  force: discard uncommitted changes and delete the branch even if unmerged.
+worktree-rm() {
+  local -a force
+  zparseopts -D -E f=force
+
+  local name=$1
+  if [[ -z "$name" ]]; then
+    echo "usage: worktree-rm [-f] <name>" >&2
+    return 1
+  fi
+
+  local common
+  common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
+  if [[ ${common:t} != .bare ]]; then
+    echo "worktree-rm: not a .bare-layout repo ($common)" >&2
+    return 1
+  fi
+  local root=${common:h}
+  local dir=$root/$name
+
+  # Empty if the worktree is on a detached HEAD — then there is no branch to delete.
+  local branch
+  branch=$(git -C "$dir" symbolic-ref --short -q HEAD 2>/dev/null)
+
+  git -C "$root" worktree remove $force "$dir" || return 1
+
+  local rc=0
+  if [[ -n "$branch" ]]; then
+    git -C "$root" branch ${force:+-D} ${force:--d} "$branch" || rc=1
+  fi
+
+  # Last, in case we are running inside the session being killed.
+  # tmux replaces "." and ":" in session names with "_".
+  local session=${${root:t}//[.:]/_}/${name//[.:]/_}
+  if tmux has-session -t "=$session" 2>/dev/null; then
+    tmux kill-session -t "=$session"
+  fi
+
+  return $rc
+}
+
+# worktree-park <name>
+# Park the worktree at <repo>/<name>: keep the directory and branch, but run
+# `git clean -fdx` in it (deletes untracked AND ignored files) and kill its
+# sesh/tmux session (<repo>/<name>). Tracked changes are left alone.
+worktree-park() {
+  local name=$1
+  if [[ -z "$name" ]]; then
+    echo "usage: worktree-park <name>" >&2
+    return 1
+  fi
+
+  local common
+  common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
+  if [[ ${common:t} != .bare ]]; then
+    echo "worktree-park: not a .bare-layout repo ($common)" >&2
+    return 1
+  fi
+  local root=${common:h}
+  local dir=$root/$name
+
+  if [[ $(git -C "$dir" rev-parse --is-inside-work-tree 2>/dev/null) != true ]]; then
+    echo "worktree-park: not a worktree: $dir" >&2
+    return 1
+  fi
+
+  git -C "$dir" clean -fdx || return 1
+
+  # Last, in case we are running inside the session being killed.
+  # tmux replaces "." and ":" in session names with "_".
+  local session=${${root:t}//[.:]/_}/${name//[.:]/_}
+  if tmux has-session -t "=$session" 2>/dev/null; then
+    tmux kill-session -t "=$session"
+  fi
+}

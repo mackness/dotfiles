@@ -23,8 +23,11 @@ if [[ -n "$NVM_DEFAULT" ]]; then
   if [[ -d "$NVM_DIR/versions/node/$NVM_DEFAULT/bin" ]]; then
     prepend "$NVM_DIR/versions/node/$NVM_DEFAULT/bin"
   else
-    # Partial alias (e.g. "20") -> highest matching installed version
-    prepend "$(ls -d "$NVM_DIR/versions/node/$NVM_DEFAULT"*/bin 2>/dev/null | sort -V | tail -1)"
+    # Partial alias (e.g. "24") -> highest matching installed version.
+    # nvm dirs are named v24.x.y; (N) = no error if nothing matches, nOn = newest first
+    nvm_bins=("$NVM_DIR"/versions/node/v${NVM_DEFAULT#v}*/bin(N/nOn))
+    prepend "${nvm_bins[1]}"
+    unset nvm_bins
   fi
 fi
 unset NVM_DEFAULT

@@ -4,3 +4,6 @@ theme = vscode-dark
 
 cursor-style-blink = true
 adjust-cursor-thickness = 2
+
+# U+29C9 (⧉, used by Claude Code) is missing from the Nerd Font; the default fallback, STIX Two Math, renders it garbled
+font-codepoint-map = U+29C9=Apple Symbols

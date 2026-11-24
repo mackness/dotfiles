@@ -200,6 +200,18 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   callback = function() vim.hl.on_yank() end,
 })
 
+-- Create missing parent directories on write (avoids E212 for new files)
+vim.api.nvim_create_autocmd('BufWritePre', {
+  desc = 'Create missing parent directories on write',
+  group = vim.api.nvim_create_augroup('auto-mkdir', { clear = true }),
+  callback = function(args)
+    -- skip URLs like oil://, scp://, etc.
+    if args.match:match '^%w%w+:[\\/][\\/]' then return end
+    local dir = vim.fn.fnamemodify(vim.uv.fs_realpath(args.match) or args.match, ':p:h')
+    vim.fn.mkdir(dir, 'p')
+  end,
+})
+
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'

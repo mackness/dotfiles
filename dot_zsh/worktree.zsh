@@ -1,5 +1,15 @@
 # Worktree utils — sourced from ~/.zshrc
 
+# Kill tmux session $1 if it exists. If we are attached to it, switch to the
+# previous session first (like prefix L) so killing it doesn't detach tmux.
+_worktree_kill_session() {
+  tmux has-session -t "=$1" 2>/dev/null || return 0
+  if [[ -n "$TMUX" && "$(tmux display-message -p '#S')" == "$1" ]]; then
+    sesh last 2>/dev/null || tmux switch-client -n
+  fi
+  tmux kill-session -t "=$1"
+}
+
 # worktree [-s] <name> [branch]
 # Add a worktree at <repo>/<name> in a .bare-layout repo (~/dev/<repo>/{.bare,<name>/}).
 # <branch> defaults to <name>; it is created from HEAD if it doesn't exist yet.
@@ -32,6 +42,32 @@ worktree() {
   if (( $#sesh )); then
     sesh connect "$dir"
   fi
+}
+
+# worktree-pr [repo] <number>
+# Check out a pull request's branch into a worktree at <repo>/pr-<number> and
+# connect to it as a sesh session. [repo] is a directory name under ~/dev;
+# without it the repo is inferred from the current directory.
+worktree-pr() {
+  local repo_dir=$PWD pr=$1
+  if (( $# == 2 )); then
+    repo_dir=$HOME/dev/$1 pr=$2
+  fi
+  if [[ -z "$pr" ]]; then
+    echo "usage: worktree-pr [repo] <number>" >&2
+    return 1
+  fi
+
+  # Subshell so the cd doesn't leak into the calling shell.
+  (
+    cd "$repo_dir" || return 1
+    local number branch
+    read -r number branch < <(gh pr view "$pr" --json number,headRefName \
+      --jq '"\(.number) \(.headRefName)"')
+    [[ -n "$branch" ]] || return 1
+    git fetch origin "$branch" || return 1
+    worktree -s "pr-$number" "$branch"
+  )
 }
 
 # worktree-rm [-f] <name>
@@ -71,9 +107,7 @@ worktree-rm() {
   # Last, in case we are running inside the session being killed.
   # tmux replaces "." and ":" in session names with "_".
   local session=${${root:t}//[.:]/_}/${name//[.:]/_}
-  if tmux has-session -t "=$session" 2>/dev/null; then
-    tmux kill-session -t "=$session"
-  fi
+  _worktree_kill_session "$session"
 
   return $rc
 }
@@ -108,7 +142,5 @@ worktree-park() {
   # Last, in case we are running inside the session being killed.
   # tmux replaces "." and ":" in session names with "_".
   local session=${${root:t}//[.:]/_}/${name//[.:]/_}
-  if tmux has-session -t "=$session" 2>/dev/null; then
-    tmux kill-session -t "=$session"
-  fi
+  _worktree_kill_session "$session"
 }

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Recursively remove build output and dependency folders under a directory.
+# Only removes folders that git reports as ignored, so tracked source
+# directories that happen to be named "build" or "target" are left alone.
+#
+# Usage: rmbuild [-n] <dir>
+#   -n   dry run: list what would be removed, delete nothing
+set -euo pipefail
+
+dry=0
+if [ "${1:-}" = "-n" ]; then dry=1; shift; fi
+root=${1:?usage: $0 [-n] <dir>}
+
+find "$root" -name .git -prune -o -type d \( \
+    -name node_modules -o -name target -o -name build -o -name dist -o -name out \
+    -o -name .bloop -o -name .metals -o -name .bsp -o -name .gradle \
+    -o -name .next -o -name .turbo -o -name .venv \
+  \) -prune -print0 |
+while IFS= read -r -d '' d; do
+  if ! git -C "$(dirname "$d")" check-ignore -q "$(basename "$d")" 2>/dev/null; then
+    echo "skipped (not gitignored)  $d"
+    continue
+  fi
+  size=$(du -sh "$d" | cut -f1)
+  if [ "$dry" = 1 ]; then
+    echo "would remove  $size  $d"
+  else
+    rm -rf "$d"
+    echo "removed  $size  $d"
+  fi
+done

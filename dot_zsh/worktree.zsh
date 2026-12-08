@@ -13,6 +13,7 @@ _worktree_kill_session() {
 # worktree [-s] <name> [branch]
 # Add a worktree at <repo>/<name> in a .bare-layout repo (~/dev/<repo>/{.bare,<name>/}).
 # <branch> defaults to <name>; it is created from HEAD if it doesn't exist yet.
+# If <branch> is already checked out in another worktree, that one is used.
 # -s  also create and attach to a sesh session rooted at the new worktree.
 worktree() {
   local -a sesh
@@ -32,6 +33,16 @@ worktree() {
   fi
   local dir=${common:h}/$name
 
+  # If <branch> is already checked out in a worktree, use that one instead.
+  local existing
+  existing=$(git worktree list --porcelain | awk -v ref="branch refs/heads/$branch" \
+    '/^worktree /{p=substr($0,10)} $0==ref{print p; exit}')
+  if [[ -n "$existing" ]]; then
+    echo "worktree: $branch is already checked out at $existing"
+    (( $#sesh )) && sesh connect "$existing"
+    return 0
+  fi
+
   if git show-ref --verify --quiet "refs/heads/$branch" ||
      git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
     git worktree add "$dir" "$branch" || return 1
@@ -45,28 +56,32 @@ worktree() {
 }
 
 # worktree-pr [repo] <number>
-# Check out a pull request's branch into a worktree at <repo>/pr-<number> and
-# connect to it as a sesh session. [repo] is a directory name under ~/dev;
-# without it the repo is inferred from the current directory.
+# worktree-pr <pr-url>
+# Check out a pull request's branch into a worktree at <repo>/<branch> ("/" in
+# the branch name becomes "-") and connect to it as a sesh session.
+# [repo] is a directory name under ~/dev; without it the repo is inferred from
+# the current directory. A PR URL (https://<host>/<owner>/<repo>/pull/<number>)
+# supplies both.
 worktree-pr() {
   local repo_dir=$PWD pr=$1
   if (( $# == 2 )); then
     repo_dir=$HOME/dev/$1 pr=$2
+  elif [[ $1 =~ '/([^/]+)/pull/([0-9]+)' ]]; then
+    repo_dir=$HOME/dev/$match[1] pr=$match[2]
   fi
   if [[ -z "$pr" ]]; then
-    echo "usage: worktree-pr [repo] <number>" >&2
+    echo "usage: worktree-pr [repo] <number> | worktree-pr <pr-url>" >&2
     return 1
   fi
 
   # Subshell so the cd doesn't leak into the calling shell.
   (
     cd "$repo_dir" || return 1
-    local number branch
-    read -r number branch < <(gh pr view "$pr" --json number,headRefName \
-      --jq '"\(.number) \(.headRefName)"')
+    local branch
+    branch=$(gh pr view "$pr" --json headRefName --jq .headRefName)
     [[ -n "$branch" ]] || return 1
     git fetch origin "$branch" || return 1
-    worktree -s "pr-$number" "$branch"
+    worktree -s "${branch//\//-}" "$branch"
   )
 }
 

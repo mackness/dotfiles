@@ -2,14 +2,52 @@
 # Recursively remove build output and dependency folders under a directory.
 # Only removes folders that git reports as ignored, so tracked source
 # directories that happen to be named "build" or "target" are left alone.
-#
-# Usage: rmbuild [-n] <dir>
-#   -n   dry run: list what would be removed, delete nothing
 set -euo pipefail
 
+usage() {
+  cat <<EOF
+Usage: rmbuild [-n] [-s] <dir>
+
+Recursively remove build output and dependency folders under <dir>
+(node_modules, target, build, dist, out, .bloop, .metals, .bsp, .gradle,
+.next, .turbo, .venv). Only folders that git reports as ignored are removed.
+
+Options:
+  -n   dry run: list what would be removed, delete nothing
+  -s   skip anything inside the directory of an active sesh session
+  -h   show this help
+EOF
+}
+
 dry=0
-if [ "${1:-}" = "-n" ]; then dry=1; shift; fi
-root=${1:?usage: $0 [-n] <dir>}
+skip_sesh=0
+while getopts nsh opt; do
+  case $opt in
+    n) dry=1 ;;
+    s) skip_sesh=1 ;;
+    h) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+if [ $# -ne 1 ]; then usage >&2; exit 2; fi
+root=$1
+root=$(cd "$root" && pwd -P)
+
+sessions=()
+if [ "$skip_sesh" = 1 ]; then
+  while IFS= read -r p; do
+    p=$(cd "$p" 2>/dev/null && pwd -P) && sessions+=("$p")
+  done < <(sesh list -t --format '{path}')
+fi
+
+in_session() {
+  local s
+  for s in ${sessions[@]+"${sessions[@]}"}; do
+    case "$1" in "$s" | "$s"/*) return 0 ;; esac
+  done
+  return 1
+}
 
 find "$root" -name .git -prune -o -type d \( \
     -name node_modules -o -name target -o -name build -o -name dist -o -name out \
@@ -17,6 +55,10 @@ find "$root" -name .git -prune -o -type d \( \
     -o -name .next -o -name .turbo -o -name .venv \
   \) -prune -print0 |
 while IFS= read -r -d '' d; do
+  if in_session "$d"; then
+    echo "skipped (active sesh session)  $d"
+    continue
+  fi
   if ! git -C "$(dirname "$d")" check-ignore -q "$(basename "$d")" 2>/dev/null; then
     echo "skipped (not gitignored)  $d"
     continue

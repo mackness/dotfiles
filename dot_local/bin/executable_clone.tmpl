@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Clone a CK repo. Defaults to the sesh .bare worktree layout:
+# Clone a repo. Defaults to the sesh .bare worktree layout:
 #   ~/dev/<repo>/{.bare, <default-branch>/}
 # Use --flat / -f for a plain single-dir clone (old behavior).
 # Usage:
 #   clone <repo>            # bare layout
 #   clone --flat <repo>     # plain git clone into ~/dev/<repo>
+# <repo> is a name under {{ .gitCloneBase }}, or a full clone URL
+# (https://... or git@...) for repos in other orgs or on other hosts.
 
 flat=0
 if [[ "$1" == "--flat" || "$1" == "-f" ]]; then
@@ -13,11 +15,15 @@ fi
 
 repo="$1"
 if [[ -z "$repo" ]]; then
-  echo "Usage: clone [--flat|-f] <repo>"
+  echo "Usage: clone [--flat|-f] <repo|url>"
   exit 1
 fi
 
-url="{{ .gitCloneBase }}/$repo"
+if [[ "$repo" == *://* || "$repo" == git@* ]]; then
+  url="$repo"
+else
+  url="{{ .gitCloneBase }}/$repo"
+fi
 name="${repo%.git}"; name="${name##*/}"
 dest="$HOME/dev/$name"
 

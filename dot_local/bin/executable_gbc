@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Use fzf to select and checkout a git branch, sorted by recent activity
+
+if ! git rev-parse --git-dir > /dev/null 2>&1; then
+  echo "Error: Not in a git repository"
+  exit 1
+fi
+
+branch=$(git for-each-ref --format='%(refname:short) %(committerdate:relative)' --sort=-committerdate refs/heads/ | \
+  fzf --height=40% --reverse --prompt="Checkout branch: " | \
+  awk '{print $1}')
+
+if [[ -n "$branch" ]]; then
+  git checkout "$branch"
+fi

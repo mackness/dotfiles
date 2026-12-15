@@ -1,0 +1,15 @@
+# Machine-specific sesh pins — each machine keeps its own (never synced).
+.config/sesh/local.toml
+
+# Upstream kickstart.nvim docs — kept in the repo for reference, not deployed
+# into the live config dir. The .gitignore is inert there too (~/.config/nvim
+# is chezmoi-managed, not a git repo).
+.config/nvim/README.md
+.config/nvim/LICENSE.md
+.config/nvim/doc
+.config/nvim/.gitignore
+
+# Work-only LSP config; renders empty (and would load as a no-op) elsewhere.
+{{ if not .isWork }}
+.config/nvim/lsp/pcdl_lsp.lua
+{{ end }}

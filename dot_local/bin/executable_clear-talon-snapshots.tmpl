@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Clear sbt-talon snapshot artifacts from the Coursier cache
+
+cache_dir="$HOME/Library/Caches/Coursier/v1/https/{{ .talonCacheDir }}"
+
+dirs=()
+while IFS= read -r d; do
+  dirs+=("$d")
+done < <(find "$cache_dir" -mindepth 2 -maxdepth 2 -type d -name '*-SNAPSHOT' -path '*/sbt-talon*' 2>/dev/null | sort)
+
+if (( ${#dirs[@]} == 0 )); then
+  echo "No sbt-talon snapshot artifacts found."
+  exit 0
+fi
+
+echo "Found ${#dirs[@]} snapshot artifact(s):"
+printf '  %s\n' "${dirs[@]}"
+echo ""
+read -r -p "Delete all? [y/N] " REPLY
+echo
+if [[ "$REPLY" == [yY] ]]; then
+  rm -rf "${dirs[@]}"
+  echo "Deleted."
+else
+  echo "Skipped."
+fi

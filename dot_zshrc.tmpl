@@ -1,0 +1,33 @@
+# Load configs
+source $HOME/.zsh/path.zsh
+source $HOME/.zsh/omz.zsh
+source $HOME/.zsh/aliases.zsh
+source $HOME/.zsh/fzf.zsh
+source $HOME/.zsh/lazy-load.zsh
+source $HOME/.zsh/worktree.zsh
+
+# Configure tmux
+if [ -t 0 ] && [ -z "$TMUX" ] && [ "$INTEGRATED_TERMINAL" != "true" ] && [ "$TERM_PROGRAM" != "vscode" ] && [ "$TERMINAL_EMULATOR" != "JetBrains-JediTerm" ]; then
+    tmux new-session -s "default-$(date +%s)" -c ~/dev
+fi
+
+# zoxide — directory frecency (powers sesh's zoxide picker; adds `z` / `zi`)
+eval "$(zoxide init zsh)"
+
+# direnv — per-directory env vars via .envrc (e.g. a shared build cache dir)
+if command -v direnv &>/dev/null; then
+  eval "$(direnv hook zsh)"
+fi
+
+# cd into a ~/dev project — must be a function so the cd affects this shell
+unalias g 2>/dev/null
+g() {
+  local dir
+  dir=$(find ~/dev -mindepth 1 -maxdepth 1 -type d | fzf --height=40% --reverse --prompt="~/dev: ")
+  if [[ -n "$dir" ]]; then
+    cd "$dir" || echo "Failed to cd into $dir"
+  fi
+}
+
+# Starship prompt
+eval "$(starship init zsh)"

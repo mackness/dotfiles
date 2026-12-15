@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Show the top 20 directories ≥ 1G under the given path (default ~/dev), sorted largest first.
+# Usage: bigdirs            # scans ~/dev
+#        bigdirs ~/code     # scans a different root
+root="${1:-$HOME/dev}"
+du -h "$root" 2>/dev/null | awk '$1 ~ /[0-9]+G/' | sort -hr | head -20

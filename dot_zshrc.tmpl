@@ -7,7 +7,7 @@ source $HOME/.zsh/lazy-load.zsh
 source $HOME/.zsh/worktree.zsh
 
 # Configure tmux
-if [ -t 0 ] && [ -z "$TMUX" ] && [ "$INTEGRATED_TERMINAL" != "true" ] && [ "$TERM_PROGRAM" != "vscode" ] && [ "$TERMINAL_EMULATOR" != "JetBrains-JediTerm" ]; then
+if [ -t 0 ] && [ -z "$TMUX" ] && [ -z "$REX_BLOCK" ] && [ "$INTEGRATED_TERMINAL" != "true" ] && [ "$TERM_PROGRAM" != "vscode" ] && [ "$TERMINAL_EMULATOR" != "JetBrains-JediTerm" ]; then
     tmux new-session -s "default-$(date +%s)" -c ~/dev
 fi
 

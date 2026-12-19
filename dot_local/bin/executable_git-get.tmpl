@@ -5,9 +5,9 @@
 # Use --attach / -a to connect to a sesh session in the new checkout
 # (the default-branch worktree, or ~/dev/<repo> with --flat).
 # Usage:
-#   clone <repo>            # bare layout
-#   clone --flat <repo>     # plain git clone into ~/dev/<repo>
-#   clone -a <repo>         # bare layout, then attach to <repo>/<default-branch>
+#   git-get <repo>            # bare layout
+#   git-get --flat <repo>     # plain git clone into ~/dev/<repo>
+#   git-get -a <repo>         # bare layout, then attach to <repo>/<default-branch>
 # <repo> is a name under {{ .gitCloneBase }}, or a full clone URL
 # (https://... or git@...) for repos in other orgs or on other hosts.
 
@@ -17,14 +17,14 @@ while [[ "$1" == -* ]]; do
   case "$1" in
     --flat|-f) flat=1 ;;
     --attach|-a) attach=1 ;;
-    *) echo "Unknown option: $1"; echo "Usage: clone [--flat|-f] [--attach|-a] <repo|url>"; exit 1 ;;
+    *) echo "Unknown option: $1"; echo "Usage: git-get [--flat|-f] [--attach|-a] <repo|url>"; exit 1 ;;
   esac
   shift
 done
 
 repo="$1"
 if [[ -z "$repo" ]]; then
-  echo "Usage: clone [--flat|-f] [--attach|-a] <repo|url>"
+  echo "Usage: git-get [--flat|-f] [--attach|-a] <repo|url>"
   exit 1
 fi
 

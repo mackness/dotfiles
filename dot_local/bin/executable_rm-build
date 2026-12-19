@@ -6,7 +6,7 @@ set -euo pipefail
 
 usage() {
   cat <<EOF
-Usage: rmbuild [-n] [-s] <dir>
+Usage: rm-build [-n] [-s] <dir>
 
 Recursively remove build output and dependency folders under <dir>
 (node_modules, target, build, dist, out, .bloop, .metals, .bsp, .gradle,

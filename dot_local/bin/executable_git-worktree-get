@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Get a worktree in a .bare-layout repo (~/dev/<repo>/{.bare,<name>/}), creating
+# it at <repo>/<name> if needed. Prints the worktree's path on stdout.
+# Usage: git-worktree-get <name> [branch]     # run from anywhere inside the repo
+# <branch> defaults to <name>; it is created from HEAD if it doesn't exist yet.
+# If <branch> is already checked out in another worktree, that one is used.
+
+name=$1 branch=${2:-$1}
+if [[ -z "$name" ]]; then
+  echo "usage: git-worktree-get <name> [branch]" >&2
+  exit 1
+fi
+
+common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
+if [[ "$(basename "$common")" != .bare ]]; then
+  echo "git-worktree-get: not a .bare-layout repo ($common)" >&2
+  exit 1
+fi
+dir="$(dirname "$common")/$name"
+
+# If <branch> is already checked out in a worktree, use that one instead.
+existing=$(git worktree list --porcelain | awk -v ref="branch refs/heads/$branch" \
+  '/^worktree /{p=substr($0,10)} $0==ref{print p; exit}')
+if [[ -n "$existing" ]]; then
+  echo "git-worktree-get: $branch is already checked out at $existing" >&2
+  echo "$existing"
+  exit 0
+fi
+
+# git's own progress goes to stderr so stdout is only the path.
+if git show-ref --verify --quiet "refs/heads/$branch" ||
+   git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+  git worktree add "$dir" "$branch" >&2 || exit 1
+else
+  git worktree add "$dir" -b "$branch" >&2 || exit 1
+fi
+echo "$dir"

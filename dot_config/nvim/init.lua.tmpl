@@ -56,6 +56,12 @@ vim.o.mouse = 'a'
 -- Don't show the mode, since it's already in the status line
 vim.o.showmode = false
 
+-- No idle command-line row under the status line; it appears only while typing
+-- a command. ui2 (experimental in 0.12) shows messages in a short-lived window
+-- instead, without "Press ENTER" prompts. `g<` reopens the last messages.
+vim.o.cmdheight = 0
+require('vim._core.ui2').enable { msg = { targets = 'msg' } }
+
 -- Sync clipboard between OS and Neovim.
 --  Schedule the setting after `UiEnter` because it can increase startup-time.
 --  Remove this option if you want your OS clipboard to remain independent.

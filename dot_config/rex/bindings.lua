@@ -26,6 +26,7 @@ rex.bind("ctrl+space>shift+down", "pane.resize", { amount = 5, direction = "down
 
 -- Sessions
 rex.bind("ctrl+space>shift+n", "session.new")
+rex.bind("ctrl+space>shift+p", "project_session")
 
 -- tmux `bind -r`: ctrl+space then ctrl+r enters repeat mode; enter or escape leaves.
 rex.mode("repeat", { exclusive = true })

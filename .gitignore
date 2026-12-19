@@ -1,6 +1,13 @@
+# macOS
+.DS_Store
+
 # Editor
 .idea
+*.iml
 .vscode
+*.swp
+*.swo
+*~
 
 # Claude
 .claude
@@ -9,6 +16,19 @@
 # Local-only: contain hardcoded secrets. Applied by chezmoi, never committed.
 dot_zprofile
 dot_zshenv
+.env
+.env.*
 
-# Python virtualenv
+# Python
 .venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+
+# Logs and leftovers from merges and patches
+*.log
+*.bak
+*.orig
+*.rej

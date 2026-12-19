@@ -1,3 +1,3 @@
 
-# import key bindings
+-- import key bindings
 require("bindings")

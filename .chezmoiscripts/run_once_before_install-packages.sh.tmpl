@@ -58,7 +58,8 @@ if command -v cs &>/dev/null; then
     fi
     echo "Running cs setup..."
     # ${arr[@]+...}: an empty array trips `set -u` in macOS's bash 3.2
-    cs setup --yes ${cs_opts[@]+"${cs_opts[@]}"}
+    cs setup --yes ${cs_opts[@]+"${cs_opts[@]}"} ||
+        echo "warning: cs setup failed; continuing with the remaining installs" >&2
 fi
 
 # Install Oh My Zsh if missing
@@ -82,6 +83,8 @@ fi
 if ! command -v cargo &>/dev/null; then
     echo "Installing Rust..."
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+    # rustup can't change this script's PATH
+    . "$HOME/.cargo/env"
 fi
 
 # Install tree-sitter CLI (needed by nvim-treesitter)

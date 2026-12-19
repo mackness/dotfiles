@@ -988,7 +988,7 @@ require('lazy').setup({
         -- classes are compiled for Java 21 (class file v65); a Bloop daemon
         -- running on an older JDK (e.g. a shared ScalaCli daemon on JDK 17)
         -- can't read those class files, which forces slow full recompiles.
-        javaHome = vim.env.JAVA_HOME or require('custom.jdk').jdk21,
+        javaHome = require('custom.jdk').jdk21,
       }
       metals_config.capabilities = require('blink.cmp').get_lsp_capabilities()
       return metals_config

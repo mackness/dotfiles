@@ -64,6 +64,12 @@ echo "gitdir: ./.bare" > "$dest/.git"
 def=$(git --git-dir="$dest/.bare" symbolic-ref --short HEAD 2>/dev/null)
 def="${def:-master}"
 git -C "$dest" worktree add "$def" "$def" || exit 1
+# `clone --bare` copied every remote branch to a local one with no upstream.
+# Track origin on the default branch and drop the rest, so they can't go stale
+# (`wt <name>` recreates them from origin/<name>).
+git -C "$dest/$def" branch -q -u "origin/$def"
+git --git-dir="$dest/.bare" for-each-ref --format='delete %(refname)' refs/heads |
+  grep -vx "delete refs/heads/$def" | git --git-dir="$dest/.bare" update-ref --stdin
 echo "Done: $dest/$def"
 (( attach )) && exec sesh connect "$dest/$def"
 exit 0

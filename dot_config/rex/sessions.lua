@@ -5,10 +5,19 @@
 local home = os.getenv("HOME")
 local shell = "com.superlogical.terminal.shell"
 
+-- The Rex server runs with the system's bare PATH, not a login shell's, so
+-- point rex.exec at Homebrew (zoxide) and ~/.local/bin (git-worktree-get).
+local path = "/opt/homebrew/bin:" .. home .. "/.local/bin:" .. (os.getenv("PATH") or "/usr/bin:/bin")
+local function exec(argv, opts)
+  opts = opts or {}
+  opts.env = { PATH = path }
+  return rex.exec(argv, opts)
+end
+
 -- stdout of a command as a list of lines; empty if it failed
 local function lines(argv, opts)
   local out = {}
-  local r = rex.exec(argv, opts)
+  local r = exec(argv, opts)
   if r and r.ok then
     for line in r.stdout:gmatch("[^\n]+") do out[#out + 1] = line end
   end
@@ -65,7 +74,7 @@ end
 
 local function pick_branch(root)
   -- Best effort, so the list isn't stale
-  rex.exec({ "git", "fetch", "--quiet", "origin" }, { cwd = root, timeout = 10 })
+  exec({ "git", "fetch", "--quiet", "origin" }, { cwd = root, timeout = 10 })
   local items = {}
   for _, branch in ipairs(lines({ "git", "for-each-ref", "--format=%(refname:lstrip=3)", "refs/remotes/origin" }, { cwd = root })) do
     if branch ~= "HEAD" then items[#items + 1] = { id = branch, icon = "branch" } end
@@ -84,7 +93,7 @@ end
 -- The worktree for <branch> in the repo at <root>, created if needed
 local function worktree(root, branch)
   local name = branch:gsub("/", "-")
-  local r, err = rex.exec({ "git-worktree-get", name, branch }, { cwd = root })
+  local r, err = exec({ "git-worktree-get", name, branch }, { cwd = root })
   if not r then error(err, 0) end
   if not r.ok then error(r.stderr, 0) end
   return (r.stdout:gsub("%s+$", ""))
@@ -108,7 +117,7 @@ local function session_for(dir)
     initial_windows = { { layout = rex.layout.vertical(0.6, term("nvim ."), term("cc")) } },
   })
   if not created then error(err, 0) end
-  rex.exec({ "zoxide", "add", dir }) -- so new worktrees show up in the picker
+  exec({ "zoxide", "add", dir }) -- so new worktrees show up in the picker
   return created.session_id
 end
 

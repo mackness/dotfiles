@@ -59,6 +59,16 @@ local function session_name(dir)
   return basename(dir)
 end
 
+-- Open sessions by name: { [label] = session_id }
+local function open_sessions()
+  local by_name = {}
+  local list = rex.call("session.list")
+  for _, session in ipairs(list and list.sessions or {}) do
+    by_name[session.label] = by_name[session.label] or session.session_id
+  end
+  return by_name
+end
+
 -- Prompts ---------------------------------------------------------------------
 
 local function trim(text) return (text:gsub("^%s+", ""):gsub("%s+$", "")) end
@@ -76,16 +86,24 @@ local function pick(title, placeholder, items)
   if answer and trim(answer) ~= "" then return trim(answer) end
 end
 
--- Directories from zoxide, then one "new worktree" entry per .bare-layout repo.
+-- Directories that have an open session (marked "open", with a terminal icon),
+-- then the rest from zoxide, then one "new worktree" entry per .bare-layout repo.
 local function pick_dir()
-  local items = {}
+  local sessions = open_sessions()
+  local items, closed = {}, {}
   for _, dir in ipairs(lines({ "zoxide", "query", "-l" })) do
     if not is_bare_root(dir) then
-      items[#items + 1] = {
-        id = dir, title = session_name(dir), subtitle = tilde(dir), icon = "folder",
-      }
+      local name = session_name(dir)
+      if sessions[name] then
+        items[#items + 1] = {
+          id = dir, title = name, subtitle = tilde(dir), icon = "terminal", detail = "open",
+        }
+      else
+        closed[#closed + 1] = { id = dir, title = name, subtitle = tilde(dir), icon = "folder" }
+      end
     end
   end
+  for _, item in ipairs(closed) do items[#items + 1] = item end
   for _, bare in ipairs(lines({ "sh", "-c", 'ls -d "$HOME"/dev/*/.bare' })) do
     local root = parent(bare)
     items[#items + 1] = {
@@ -122,13 +140,6 @@ local function worktree(root, branch)
   if not result then error(err, 0) end
   if not result.ok then error(result.stderr, 0) end
   return trim(result.stdout)
-end
-
-local function find_session(name)
-  local list = rex.call("session.list")
-  for _, session in ipairs(list and list.sessions or {}) do
-    if session.label == name then return session.session_id end
-  end
 end
 
 -- Same layout as sesh's default_session: nvim on top (60%), claude below.
@@ -173,7 +184,7 @@ rex.action{
     end
 
     local name = session_name(dir)
-    local session_id = find_session(name) or create_session(name, dir)
+    local session_id = open_sessions()[name] or create_session(name, dir)
 
     -- Switch the app to it. `rex do` from a shell has no app to switch.
     if ctx.client_id then

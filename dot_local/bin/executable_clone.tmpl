@@ -2,20 +2,29 @@
 # Clone a repo. Defaults to the sesh .bare worktree layout:
 #   ~/dev/<repo>/{.bare, <default-branch>/}
 # Use --flat / -f for a plain single-dir clone (old behavior).
+# Use --attach / -a to connect to a sesh session in the new checkout
+# (the default-branch worktree, or ~/dev/<repo> with --flat).
 # Usage:
 #   clone <repo>            # bare layout
 #   clone --flat <repo>     # plain git clone into ~/dev/<repo>
+#   clone -a <repo>         # bare layout, then attach to <repo>/<default-branch>
 # <repo> is a name under {{ .gitCloneBase }}, or a full clone URL
 # (https://... or git@...) for repos in other orgs or on other hosts.
 
 flat=0
-if [[ "$1" == "--flat" || "$1" == "-f" ]]; then
-  flat=1; shift
-fi
+attach=0
+while [[ "$1" == -* ]]; do
+  case "$1" in
+    --flat|-f) flat=1 ;;
+    --attach|-a) attach=1 ;;
+    *) echo "Unknown option: $1"; echo "Usage: clone [--flat|-f] [--attach|-a] <repo|url>"; exit 1 ;;
+  esac
+  shift
+done
 
 repo="$1"
 if [[ -z "$repo" ]]; then
-  echo "Usage: clone [--flat|-f] <repo|url>"
+  echo "Usage: clone [--flat|-f] [--attach|-a] <repo|url>"
   exit 1
 fi
 
@@ -28,8 +37,9 @@ name="${repo%.git}"; name="${name##*/}"
 dest="$HOME/dev/$name"
 
 if (( flat )); then
-  git clone "$url" "$dest"
-  exit $?
+  git clone "$url" "$dest" || exit $?
+  (( attach )) && exec sesh connect "$dest"
+  exit 0
 fi
 
 if [[ -e "$dest" ]]; then
@@ -53,5 +63,7 @@ echo "gitdir: ./.bare" > "$dest/.git"
 # Check out the default branch as the first worktree.
 def=$(git --git-dir="$dest/.bare" symbolic-ref --short HEAD 2>/dev/null)
 def="${def:-master}"
-git -C "$dest" worktree add "$def" "$def"
+git -C "$dest" worktree add "$def" "$def" || exit 1
 echo "Done: $dest/$def"
+(( attach )) && exec sesh connect "$dest/$def"
+exit 0

@@ -10,25 +10,25 @@ _worktree_kill_session() {
   tmux kill-session -t "=$1"
 }
 
-# worktree [-s] <name> [branch]
+# wt [-s] <name> [branch]
 # Add a worktree at <repo>/<name> in a .bare-layout repo (~/dev/<repo>/{.bare,<name>/}).
 # <branch> defaults to <name>; it is created from HEAD if it doesn't exist yet.
 # If <branch> is already checked out in another worktree, that one is used.
 # -s  also create and attach to a sesh session rooted at the new worktree.
-worktree() {
+wt() {
   local -a sesh
   zparseopts -D -E s=sesh
 
   local name=$1 branch=${2:-$1}
   if [[ -z "$name" ]]; then
-    echo "usage: worktree [-s] <name> [branch]" >&2
+    echo "usage: wt [-s] <name> [branch]" >&2
     return 1
   fi
 
   local common
   common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
   if [[ ${common:t} != .bare ]]; then
-    echo "worktree: not a .bare-layout repo ($common)" >&2
+    echo "wt: not a .bare-layout repo ($common)" >&2
     return 1
   fi
   local dir=${common:h}/$name
@@ -38,7 +38,7 @@ worktree() {
   existing=$(git worktree list --porcelain | awk -v ref="branch refs/heads/$branch" \
     '/^worktree /{p=substr($0,10)} $0==ref{print p; exit}')
   if [[ -n "$existing" ]]; then
-    echo "worktree: $branch is already checked out at $existing"
+    echo "wt: $branch is already checked out at $existing"
     (( $#sesh )) && sesh connect "$existing"
     return 0
   fi
@@ -55,14 +55,14 @@ worktree() {
   fi
 }
 
-# worktree-pr [repo] <number>
-# worktree-pr <pr-url>
+# wt-pr [repo] <number>
+# wt-pr <pr-url>
 # Check out a pull request's branch into a worktree at <repo>/<branch> ("/" in
 # the branch name becomes "-") and connect to it as a sesh session.
 # [repo] is a directory name under ~/dev; without it the repo is inferred from
 # the current directory. A PR URL (https://<host>/<owner>/<repo>/pull/<number>)
 # supplies both.
-worktree-pr() {
+wt-pr() {
   local repo_dir=$PWD pr=$1
   if (( $# == 2 )); then
     repo_dir=$HOME/dev/$1 pr=$2
@@ -70,7 +70,7 @@ worktree-pr() {
     repo_dir=$HOME/dev/$match[1] pr=$match[2]
   fi
   if [[ -z "$pr" ]]; then
-    echo "usage: worktree-pr [repo] <number> | worktree-pr <pr-url>" >&2
+    echo "usage: wt-pr [repo] <number> | wt-pr <pr-url>" >&2
     return 1
   fi
 
@@ -81,28 +81,28 @@ worktree-pr() {
     branch=$(gh pr view "$pr" --json headRefName --jq .headRefName)
     [[ -n "$branch" ]] || return 1
     git fetch origin "$branch" || return 1
-    worktree -s "${branch//\//-}" "$branch"
+    wt -s "${branch//\//-}" "$branch"
   )
 }
 
-# worktree-rm [-f] <name>
+# wt-rm [-f] <name>
 # Remove the worktree at <repo>/<name>, delete the branch it had checked out,
 # and kill its sesh/tmux session (<repo>/<name>).
 # -f  force: discard uncommitted changes and delete the branch even if unmerged.
-worktree-rm() {
+wt-rm() {
   local -a force
   zparseopts -D -E f=force
 
   local name=$1
   if [[ -z "$name" ]]; then
-    echo "usage: worktree-rm [-f] <name>" >&2
+    echo "usage: wt-rm [-f] <name>" >&2
     return 1
   fi
 
   local common
   common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
   if [[ ${common:t} != .bare ]]; then
-    echo "worktree-rm: not a .bare-layout repo ($common)" >&2
+    echo "wt-rm: not a .bare-layout repo ($common)" >&2
     return 1
   fi
   local root=${common:h}
@@ -127,28 +127,28 @@ worktree-rm() {
   return $rc
 }
 
-# worktree-park <name>
+# wt-park <name>
 # Park the worktree at <repo>/<name>: keep the directory and branch, but run
 # `git clean -fdx` in it (deletes untracked AND ignored files) and kill its
 # sesh/tmux session (<repo>/<name>). Tracked changes are left alone.
-worktree-park() {
+wt-park() {
   local name=$1
   if [[ -z "$name" ]]; then
-    echo "usage: worktree-park <name>" >&2
+    echo "usage: wt-park <name>" >&2
     return 1
   fi
 
   local common
   common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
   if [[ ${common:t} != .bare ]]; then
-    echo "worktree-park: not a .bare-layout repo ($common)" >&2
+    echo "wt-park: not a .bare-layout repo ($common)" >&2
     return 1
   fi
   local root=${common:h}
   local dir=$root/$name
 
   if [[ $(git -C "$dir" rev-parse --is-inside-work-tree 2>/dev/null) != true ]]; then
-    echo "worktree-park: not a worktree: $dir" >&2
+    echo "wt-park: not a worktree: $dir" >&2
     return 1
   fi
 

@@ -6,10 +6,10 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 1
 fi
 
-# Prefer the remote's HEAD; fall back to local symbolic-ref, then common names
+# Prefer the cached remote HEAD; fall back to asking the remote, then common local names
 branch="$(git symbolic-ref --quiet refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@')"
 if [[ -z "$branch" ]]; then
-  branch="$(git remote show origin 2>/dev/null | sed -n 's/.*HEAD branch: //p')"
+  branch="$(git remote show origin 2>/dev/null | sed -n 's/.*HEAD branch: \([^(].*\)/\1/p')"  # skips placeholders like "(unknown)"
 fi
 if [[ -z "$branch" ]]; then
   for candidate in main master; do

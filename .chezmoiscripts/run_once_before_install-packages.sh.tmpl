@@ -47,13 +47,10 @@ if command -v cs &>/dev/null; then
     # time, so it ignores JDK cacerts. Behind Zscaler, point it at a JDK trust store
     # that run_before_00-java-zscaler-ca.sh has already taught to trust Zscaler.
     cs_opts=()
-    zscaler_pem=$(security find-certificate -c "Zscaler Root CA" -p /Library/Keychains/System.keychain 2>/dev/null || true)
-    if [[ -n "$zscaler_pem" ]]; then
-        # Same test as the Zscaler script: the CA's fingerprint, under any alias
-        fingerprint=$(openssl x509 -noout -fingerprint -sha256 <<<"$zscaler_pem" | cut -d= -f2)
+    if security find-certificate -c "Zscaler Root CA" /Library/Keychains/System.keychain &>/dev/null; then
         for ts in "$HOME"/Library/Java/JavaVirtualMachines/*.jdk/Contents/Home/lib/security/cacerts; do
             [[ -f "$ts" ]] || continue
-            if grep -qi "$fingerprint" <<<"$("${ts%/lib/security/cacerts}/bin/keytool" -list -keystore "$ts" -storepass changeit 2>/dev/null)"; then
+            if "${ts%/lib/security/cacerts}/bin/keytool" -list -keystore "$ts" -storepass changeit -alias zscaler-root-ca &>/dev/null; then
                 cs_opts=("-J-Djavax.net.ssl.trustStore=$ts")
                 break
             fi

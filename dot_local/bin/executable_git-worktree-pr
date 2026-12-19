@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Get a worktree for a pull request in a .bare-layout repo, creating it if
+# needed at <repo>/<branch> ("/" in the branch name becomes "-"). Prints the
+# worktree's path on stdout.
+# Usage: git-worktree-pr <number>     # run from anywhere inside the repo
+# The PR is looked up on the repo's remote with gh. A PR from a fork is checked
+# out as a local branch named pr-<number>.
+
+pr=${1#\#}
+if [[ ! "$pr" =~ ^[0-9]+$ ]]; then
+  echo "usage: git-worktree-pr <number>" >&2
+  exit 1
+fi
+
+IFS=$'\t' read -r cross branch < <(gh pr view "$pr" \
+  --json isCrossRepository,headRefName --jq '[.isCrossRepository, .headRefName] | @tsv')
+if [[ -z "$branch" ]]; then
+  echo "git-worktree-pr: no pull request #$pr" >&2
+  exit 1
+fi
+
+# git's own progress goes to stderr so stdout is only the path.
+if [[ $cross == true ]]; then
+  # The head branch lives in a fork, so origin doesn't have it (or has an
+  # unrelated branch of the same name). Fetch the PR ref into pr-<number>.
+  branch=pr-$pr
+  git fetch origin "pull/$pr/head" >&2 || exit 1
+  git show-ref --verify --quiet "refs/heads/$branch" || git branch "$branch" FETCH_HEAD >&2 || exit 1
+else
+  git fetch origin "$branch" >&2 || exit 1
+fi
+
+git-worktree-get "${branch//\//-}" "$branch"

@@ -53,24 +53,11 @@ wt-pr() {
     return 1
   fi
 
+  # The PR lookup lives in ~/.local/bin/git-worktree-pr (shared with Rex).
   # Subshell so the cd doesn't leak into the calling shell.
-  (
-    cd "$repo_dir" || return 1
-    local cross branch
-    IFS=$'\t' read -r cross branch < <(gh pr view "$pr" \
-      --json isCrossRepository,headRefName --jq '[.isCrossRepository, .headRefName] | @tsv')
-    [[ -n "$branch" ]] || return 1
-    if [[ $cross == true ]]; then
-      # The head branch lives in a fork, so origin doesn't have it (or has an
-      # unrelated branch of the same name). Fetch the PR ref into pr-<number>.
-      branch=pr-$pr
-      git fetch origin "pull/$pr/head" || return 1
-      git show-ref --verify --quiet "refs/heads/$branch" || git branch "$branch" FETCH_HEAD || return 1
-    else
-      git fetch origin "$branch" || return 1
-    fi
-    wt -s "${branch//\//-}" "$branch"
-  )
+  local dir
+  dir=$(cd "$repo_dir" && git-worktree-pr "$pr") || return 1
+  sesh connect "$dir"
 }
 
 # wt-rm [-f] <name>

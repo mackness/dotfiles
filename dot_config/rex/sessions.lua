@@ -1,16 +1,17 @@
 -- Project sessions, modelled on sesh: pick a directory and land in a session
 -- there, with nvim above claude. Picking the root of a .bare-layout repo
--- (~/dev/<repo>/{.bare,<worktree>/}) asks for a branch and creates its worktree.
+-- (~/dev/<repo>/{.bare,<worktree>/}) asks for a branch or a pull request number
+-- and creates its worktree.
 --
 --   ctrl+space shift+p                              (bindings.lua)
---   rex do project_session dir=<path> [branch=<name>]
+--   rex do project_session dir=<path> [branch=<name or PR number>]
 
 local home = os.getenv("HOME")
 
 -- Commands --------------------------------------------------------------------
 
 -- The Rex server runs with the system's bare PATH, not a login shell's, so add
--- Homebrew (zoxide) and ~/.local/bin (git-worktree-get).
+-- Homebrew (zoxide, gh) and ~/.local/bin (git-worktree-get, git-worktree-pr).
 local exec_path = "/opt/homebrew/bin:" .. home .. "/.local/bin:" .. os.getenv("PATH")
 
 local function exec(argv, opts)
@@ -113,30 +114,48 @@ local function pick_dir()
   return pick("Open project session", "Filter directories, or type a path", items)
 end
 
--- The repo's remote branches; a typed name becomes a new branch.
+-- The repo's open pull requests, then its remote branches. A typed name becomes
+-- a new branch, and a typed number (12 or #12) means that pull request's branch.
 local function pick_branch(root)
   -- Refresh the list first. Best effort: offline just means a stale list.
   exec({ "git", "fetch", "--quiet", "origin" }, { cwd = root, timeout = 10 })
 
+  local items = {}
+  local prs = lines({ "gh", "pr", "list", "--json", "number,headRefName,title",
+    "--jq", '.[] | [.number, .headRefName, .title] | @tsv' }, { cwd = root, timeout = 10 })
+  for _, pr in ipairs(prs) do
+    local number, branch, title = pr:match("^(%d+)\t([^\t]*)\t(.*)$")
+    if number then
+      items[#items + 1] = {
+        id = "#" .. number, title = "#" .. number .. " " .. title, subtitle = branch,
+        icon = "link", detail = "PR",
+      }
+    end
+  end
+
   local branches = lines(
     { "git", "for-each-ref", "--format=%(refname:lstrip=3)", "refs/remotes/origin" },
     { cwd = root })
-  local items = {}
   for _, branch in ipairs(branches) do
     if branch ~= "HEAD" then
       items[#items + 1] = { id = branch, icon = "branch" }
     end
   end
-  return pick("New worktree in " .. basename(root), "Pick a branch, or type a new name", items)
+  -- A short title leaves room for the placeholder, which is the only hint when
+  -- the list is empty.
+  return pick(basename(root), "Branch name or PR number", items)
 end
 
 -- Worktrees and sessions ------------------------------------------------------
 
 -- The directory of <branch>'s worktree in the repo at <root>, created if
 -- needed at <root>/<branch>, with "/" in the branch name turned into "-".
+-- A number (12 or #12) is a pull request: its branch is looked up on the remote.
 local function worktree(root, branch)
-  local name = branch:gsub("/", "-")
-  local result, err = exec({ "git-worktree-get", name, branch }, { cwd = root })
+  local pr = branch:match("^#?(%d+)$")
+  local argv = pr and { "git-worktree-pr", pr }
+    or { "git-worktree-get", (branch:gsub("/", "-")), branch }
+  local result, err = exec(argv, { cwd = root })
   if not result then error(err, 0) end
   if not result.ok then error(result.stderr, 0) end
   return trim(result.stdout)

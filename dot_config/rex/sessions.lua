@@ -98,13 +98,14 @@ local function session_for(dir)
     if s.label == label then return s.session_id end
   end
 
-  -- Typed at a shell prompt, so quitting nvim or claude leaves a shell behind.
+  -- Same layout as sesh's default_session: nvim (top 60%) above claude. Typed at
+  -- a shell prompt, so the `cc` alias works and quitting either leaves a shell.
   local function term(input)
     return rex.layout.block{ flavor = shell, options = { cwd = dir, initial_input = input .. "\n" } }
   end
   local created, err = rex.call("session.create", {
     label = label,
-    initial_windows = { { layout = rex.layout.vertical(0.5, term("nvim ."), term("claude")) } },
+    initial_windows = { { layout = rex.layout.vertical(0.6, term("nvim ."), term("cc")) } },
   })
   if not created then error(err, 0) end
   rex.exec({ "zoxide", "add", dir }) -- so new worktrees show up in the picker

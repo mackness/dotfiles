@@ -19,36 +19,14 @@ wt() {
   local -a sesh
   zparseopts -D -E s=sesh
 
-  local name=$1 branch=${2:-$1}
-  if [[ -z "$name" ]]; then
+  if [[ -z "$1" ]]; then
     echo "usage: wt [-s] <name> [branch]" >&2
     return 1
   fi
 
-  local common
-  common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
-  if [[ ${common:t} != .bare ]]; then
-    echo "wt: not a .bare-layout repo ($common)" >&2
-    return 1
-  fi
-  local dir=${common:h}/$name
-
-  # If <branch> is already checked out in a worktree, use that one instead.
-  local existing
-  existing=$(git worktree list --porcelain | awk -v ref="branch refs/heads/$branch" \
-    '/^worktree /{p=substr($0,10)} $0==ref{print p; exit}')
-  if [[ -n "$existing" ]]; then
-    echo "wt: $branch is already checked out at $existing"
-    (( $#sesh )) && sesh connect "$existing"
-    return 0
-  fi
-
-  if git show-ref --verify --quiet "refs/heads/$branch" ||
-     git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
-    git worktree add "$dir" "$branch" || return 1
-  else
-    git worktree add "$dir" -b "$branch" || return 1
-  fi
+  # The worktree logic lives in ~/.local/bin/git-worktree-get (shared with Rex).
+  local dir
+  dir=$(git-worktree-get "$@") || return 1
 
   if (( $#sesh )); then
     sesh connect "$dir"

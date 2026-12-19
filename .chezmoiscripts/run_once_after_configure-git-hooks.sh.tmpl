@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+
+# Use this repo's tracked hooks (.githooks/pre-commit formats and lints Lua).
+# Git doesn't share hook settings between clones, so set it on each machine.
+git -C {{ .chezmoi.sourceDir | quote }} config core.hooksPath .githooks

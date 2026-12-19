@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Format the repo's Lua with StyLua.
+# Usage: .scripts/lua-format            # rewrite files in place
+#        .scripts/lua-format --check    # only report what would change
+# Each directory's .stylua.toml sets its style. chezmoi templates (*.lua.tmpl)
+# are skipped: they are not valid Lua until rendered, so StyLua can't rewrite them.
+
+cd "$(dirname "$0")/.." || exit 1
+stylua "$@" dot_config/nvim dot_config/rex

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Lint the repo's Lua with luacheck (settings in .luacheckrc).
+# Usage: .scripts/lua-lint
+# chezmoi templates (*.lua.tmpl) are rendered first, with this machine's data.
+
+cd "$(dirname "$0")/.." || exit 1
+rc=0
+
+luacheck --quiet dot_config/nvim dot_config/rex || rc=1
+
+while IFS= read -r tmpl; do
+  chezmoi execute-template < "$tmpl" |
+    luacheck --quiet --filename "${tmpl%.tmpl}" - || rc=1
+done < <(git ls-files '*.lua.tmpl')
+
+exit $rc

@@ -108,10 +108,10 @@ local function trim(text) return (text:gsub("^%s+", ""):gsub("%s+$", "")) end
 -- Ask in the command palette: choose an item or type something else.
 -- Returns the item's id or the typed text, or nil if there was no answer.
 local function pick(title, placeholder, items)
-  local answer = rex.ui.pick{
-    title       = title,
+  local answer = rex.ui.pick {
+    title = title,
     placeholder = placeholder,
-    items       = items,
+    items = items,
     allow_other = true,
   }
   if type(answer) == "table" then answer = answer.text end -- typed text
@@ -128,18 +128,27 @@ local function pick_dir()
       local name = session_name(dir)
       if sessions[name] then
         items[#items + 1] = {
-          id = dir, title = name, subtitle = tilde(dir), icon = "terminal", detail = "open",
+          id = dir,
+          title = name,
+          subtitle = tilde(dir),
+          icon = "terminal",
+          detail = "open",
         }
       else
         closed[#closed + 1] = { id = dir, title = name, subtitle = tilde(dir), icon = "folder" }
       end
     end
   end
-  for _, item in ipairs(closed) do items[#items + 1] = item end
+  for _, item in ipairs(closed) do
+    items[#items + 1] = item
+  end
   for _, bare in ipairs(lines({ "sh", "-c", 'ls -d "$HOME"/dev/*/.bare' })) do
     local root = parent(bare)
     items[#items + 1] = {
-      id = root, title = "New worktree in " .. basename(root), subtitle = tilde(root), icon = "plus",
+      id = root,
+      title = "New worktree in " .. basename(root),
+      subtitle = tilde(root),
+      icon = "plus",
     }
   end
   return pick("Open project session", "Filter directories, or type a path", items)
@@ -152,25 +161,28 @@ local function pick_branch(root)
   exec({ "git", "fetch", "--quiet", "origin" }, { cwd = root, timeout = 10 })
 
   local items = {}
-  local prs = lines({ "gh", "pr", "list", "--json", "number,headRefName,title",
-    "--jq", '.[] | [.number, .headRefName, .title] | @tsv' }, { cwd = root, timeout = 10 })
+  local jq = ".[] | [.number, .headRefName, .title] | @tsv"
+  local gh = { "gh", "pr", "list", "--json", "number,headRefName,title", "--jq", jq }
+  local prs = lines(gh, { cwd = root, timeout = 10 })
   for _, pr in ipairs(prs) do
     local number, branch, title = pr:match("^(%d+)\t([^\t]*)\t(.*)$")
     if number then
       items[#items + 1] = {
-        id = "#" .. number, title = "#" .. number .. " " .. title, subtitle = branch,
-        icon = "link", detail = "PR",
+        id = "#" .. number,
+        title = "#" .. number .. " " .. title,
+        subtitle = branch,
+        icon = "link",
+        detail = "PR",
       }
     end
   end
 
   local branches = lines(
     { "git", "for-each-ref", "--format=%(refname:lstrip=3)", "refs/remotes/origin" },
-    { cwd = root })
+    { cwd = root }
+  )
   for _, branch in ipairs(branches) do
-    if branch ~= "HEAD" then
-      items[#items + 1] = { id = branch, icon = "branch" }
-    end
+    if branch ~= "HEAD" then items[#items + 1] = { id = branch, icon = "branch" } end
   end
   -- A short title leaves room for the placeholder, which is the only hint when
   -- the list is empty.
@@ -197,15 +209,15 @@ end
 -- either one leaves a shell behind.
 local function create_session(name, dir)
   local function terminal(input)
-    return rex.layout.block{
-      flavor  = "com.superlogical.terminal.shell",
+    return rex.layout.block {
+      flavor = "com.superlogical.terminal.shell",
       options = { cwd = dir, initial_input = input .. "\n" },
     }
   end
   local layout = rex.layout.vertical(0.6, terminal("nvim ."), terminal("cc"))
 
   local session, err = rex.call("session.create", {
-    label           = name,
+    label = name,
     initial_windows = { { layout = layout } },
   })
   if not session then error(err, 0) end
@@ -216,11 +228,11 @@ end
 
 -- Action ----------------------------------------------------------------------
 
-rex.action{
-  name  = "project_session",
+rex.action {
+  name = "project_session",
   title = "Open Project Session…",
-  args  = { dir = "string?", branch = "string?" },
-  run   = function(ctx, args)
+  args = { dir = "string?", branch = "string?" },
+  run = function(ctx, args)
     local dir = args.dir or pick_dir()
     if not dir then return end
     dir = dir:gsub("^~", home):gsub("/+$", "") -- expand ~, drop trailing slashes
@@ -237,9 +249,7 @@ rex.action{
     local session_id = open_sessions()[name] or create_session(name, dir)
 
     -- Switch the app to it. `rex do` from a shell has no app to switch.
-    if ctx.client_id then
-      rex.client.queue("session.select", { session_id = session_id })
-    end
+    if ctx.client_id then rex.client.queue("session.select", { session_id = session_id }) end
     return { session_id = session_id, dir = dir }
   end,
 }

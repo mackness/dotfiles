@@ -117,8 +117,8 @@ return {
       end
 
       -- Swap arguments
-      vim.keymap.set('n', '<leader>a', function() swap.swap_next('@parameter.inner') end, { desc = 'Swap with next argument' })
-      vim.keymap.set('n', '<leader>A', function() swap.swap_previous('@parameter.inner') end, { desc = 'Swap with previous argument' })
+      vim.keymap.set('n', '<leader>a', function() swap.swap_next '@parameter.inner' end, { desc = 'Swap with next argument' })
+      vim.keymap.set('n', '<leader>A', function() swap.swap_previous '@parameter.inner' end, { desc = 'Swap with previous argument' })
     end,
   },
 
@@ -180,12 +180,12 @@ return {
     config = function()
       require('neotest').setup {
         adapters = {
-          require('neotest-python') {
+          require 'neotest-python' {
             runner = 'pytest',
             args = { '--tb=short', '-q' },
             dap = { justMyCode = false },
           },
-          require('neotest-java') {},
+          require 'neotest-java' {},
         },
       }
     end,

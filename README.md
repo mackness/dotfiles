@@ -30,6 +30,7 @@ The first run asks a few setup questions, then installs:
 | Starship                 | Homebrew                  | Shell prompt                                                                        |
 | GitHub CLI, Lazygit      | Homebrew                  | GitHub from the command line and a terminal UI for Git                              |
 | tree-sitter CLI          | Homebrew                  | Needed by nvim-treesitter                                                           |
+| StyLua, luacheck         | Homebrew                  | Format and lint the Lua in this repo                                                |
 | mise                     | Homebrew                  | Tool version manager; versions are listed in `~/.config/mise/config.toml`           |
 | Node (LTS)               | mise                      | JavaScript runtime                                                                  |
 | Python 3.14              | mise                      | Python runtime                                                                      |
@@ -49,6 +50,14 @@ the changes on the local machine
 
 ```sh
 chezmoi apply
+```
+
+A pre-commit hook refuses a commit while the Lua config (Neovim and Rex) is
+unformatted or fails the linter. Format it and see what the linter reports with
+
+```sh
+.scripts/lua-format
+.scripts/lua-lint
 ```
 
 Commit and push changes to the remote repo:

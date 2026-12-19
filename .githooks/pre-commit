@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Refuse a commit while the repo's Lua is unformatted or fails the linter.
+# Enabled by `git config core.hooksPath .githooks`, which chezmoi sets on apply
+# (run_once_after_configure-git-hooks.sh.tmpl). Skip it once with --no-verify.
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if ! .scripts/lua-format --check; then
+  echo "pre-commit: Lua is not formatted; run .scripts/lua-format" >&2
+  exit 1
+fi
+if ! .scripts/lua-lint; then
+  echo "pre-commit: luacheck found problems (above)" >&2
+  exit 1
+fi

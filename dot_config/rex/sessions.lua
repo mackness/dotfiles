@@ -1,10 +1,41 @@
--- Project sessions, modelled on sesh: pick a directory and land in a session
--- there, with nvim above claude. Picking the root of a .bare-layout repo
--- (~/dev/<repo>/{.bare,<worktree>/}) asks for a branch or a pull request number
--- and creates its worktree.
+-- Project sessions for Rex, modelled on sesh.
 --
---   ctrl+space shift+p                              (bindings.lua)
+-- Defines one action, project_session ("Open Project Session…"): pick a
+-- directory and land in a Rex session there, with nvim above claude.
+--
+-- How to run it
+--   ctrl+space shift+p                                  (bound in bindings.lua)
+--   "Open Project Session…" in the command palette
 --   rex do project_session dir=<path> [branch=<name or PR number>]
+--
+-- The directory picker lists, in this order:
+--   1. directories that already have a session, marked "open"
+--   2. every other directory zoxide knows, most used first
+--   3. "New worktree in <repo>" for each .bare-layout repo under ~/dev
+--      (~/dev/<repo>/{.bare,<worktree>/}, as git-get creates them)
+--   A path can also be typed in.
+--
+-- Choosing a directory
+--   If a session with its name is already open, that session is shown.
+--   Otherwise a new one is created: nvim on top (60%), claude below, both
+--   started in that directory. Sessions are named as sesh names them:
+--   <repo>/<worktree> inside a .bare-layout repo, otherwise the directory name.
+--
+-- Choosing "New worktree in <repo>"
+--   A second picker lists the repo's open pull requests, then its remote
+--   branches. Typing a name that isn't listed creates a new branch, and typing
+--   a number (12 or #12) means that pull request. The worktree is created at
+--   <repo>/<branch>, with "/" in the branch name turned into "-", and a session
+--   opens in it. If the branch is already checked out, that worktree is used.
+--   A pull request from a fork is checked out as a local branch pr-<number>.
+--
+-- What it relies on
+--   zoxide                             the directory list
+--   git-worktree-get, git-worktree-pr  create the worktrees (~/.local/bin,
+--                                      shared with the wt and wt-pr commands)
+--   gh                                 lists and looks up pull requests; it
+--                                      must be signed in for the repo's host
+--   The cc alias                       starts claude in the lower pane
 
 local home = os.getenv("HOME")
 

@@ -8,4 +8,4 @@ alias cc="claude --dangerously-skip-permissions"
 
 # git / gh
 alias prs='gh search prs --author @me --state open'
-alias pr=remote
+alias pr=git-browse

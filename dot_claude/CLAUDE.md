@@ -1,65 +1,29 @@
-# CLAUDE.md
+<!--
+Personal instructions for every project (deployed to ~/.claude/CLAUDE.md).
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+Keep this short: every line is read in every session. A line belongs here only
+if Claude can't work it out from the project and it applies everywhere.
+- Add a line when Claude gets the same thing wrong twice.
+- Project facts (build and test commands, conventions) go in that project's
+  own CLAUDE.md, not here.
+- A rule that must never be broken belongs in a hook or a permission rule.
+- Remove lines that no longer change what Claude does.
+-->
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+# How I like to work
 
-## 1. Think Before Coding
+- When a request has more than one reasonable reading, ask before implementing. Otherwise say which assumption you made.
+- Make the smallest change that solves the problem: no options, abstractions or error handling that weren't asked for.
+- Change only what the request needs. Match the existing style, leave nearby code and formatting alone, and mention unrelated problems instead of fixing them.
+- Before calling work done, run a check that would fail if it were wrong, and say what you did and didn't verify.
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+# My machines
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+- macOS with zsh. Command-line tools come from Homebrew.
+- Dotfiles are managed by chezmoi. To change a managed file (`~/.zshrc`, `~/.zsh/`, `~/.config/nvim`, `~/.config/rex`, `~/.config/mise`, `~/.local/bin`, `~/.claude/CLAUDE.md`), edit its source in `~/.local/share/chezmoi` and run `chezmoi apply`. An edit to the deployed copy is overwritten on the next apply.
+- Node, Python, Java and Rust are managed by mise. Use `mise use` to pin a version in a project; don't install runtimes with Homebrew, nvm, pyenv or jenv.
+- Repos live in `~/dev`. Many use a bare layout with one directory per branch: `~/dev/<repo>/.bare` plus `~/dev/<repo>/<branch>/`. In those, create a worktree with `git-worktree-get <name> [branch]` or `git-worktree-pr <number>` instead of switching branches in place.
 
-## 2. Simplicity First
+# Git
 
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+- Commit messages use Conventional Commits, `type(scope): lowercase subject`, unless the repo's history uses another style.

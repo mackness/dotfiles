@@ -25,7 +25,9 @@ printf '%s\n' "$pem" > "$tmp/zscaler-root.pem"
 fingerprint=$(openssl x509 -in "$tmp/zscaler-root.pem" -noout -fingerprint -sha256 | cut -d= -f2)
 
 shopt -s nullglob
-for jdk in "$HOME"/Library/Java/JavaVirtualMachines/*.jdk /Library/Java/JavaVirtualMachines/*.jdk; do
+# mise's JDKs have a Contents/Home too (a link back to the install directory).
+for jdk in "$HOME"/Library/Java/JavaVirtualMachines/*.jdk /Library/Java/JavaVirtualMachines/*.jdk \
+           "$HOME"/.local/share/mise/installs/java/*; do
   home="$jdk/Contents/Home"
   keytool="$home/bin/keytool"
   [[ -x "$keytool" ]] || continue

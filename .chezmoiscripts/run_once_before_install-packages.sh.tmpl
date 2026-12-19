@@ -15,6 +15,7 @@ brew "starship"
 brew "neovim"
 brew "gh"
 brew "lazygit"
+brew "tree-sitter-cli" # needed by nvim-treesitter
 
 # Tmux session manager
 brew "tmuxinator"
@@ -26,8 +27,11 @@ brew "zoxide"
 # Per-directory environment variables (e.g. shared build caches across worktrees)
 brew "direnv"
 
-# Java version manager
-brew "jenv"
+# Tool version manager (node, python, java, rust); versions are in ~/.config/mise/config.toml
+brew "mise"
+
+# Terminal
+cask "rex-app"
 
 # Fonts
 cask "font-jetbrains-mono-nerd-font"
@@ -48,7 +52,8 @@ if command -v cs &>/dev/null; then
     # that run_before_00-java-zscaler-ca.sh has already taught to trust Zscaler.
     cs_opts=()
     if security find-certificate -c "Zscaler Root CA" /Library/Keychains/System.keychain &>/dev/null; then
-        for ts in "$HOME"/Library/Java/JavaVirtualMachines/*.jdk/Contents/Home/lib/security/cacerts; do
+        for ts in "$HOME"/Library/Java/JavaVirtualMachines/*.jdk/Contents/Home/lib/security/cacerts \
+                  "$HOME"/.local/share/mise/installs/java/*/Contents/Home/lib/security/cacerts; do
             [[ -f "$ts" ]] || continue
             if "${ts%/lib/security/cacerts}/bin/keytool" -list -keystore "$ts" -storepass changeit -alias zscaler-root-ca &>/dev/null; then
                 cs_opts=("-J-Djavax.net.ssl.trustStore=$ts")
@@ -79,26 +84,7 @@ if [ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]; then
     git clone https://github.com/zsh-users/zsh-syntax-highlighting "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
 fi
 
-# Install Rust/Cargo if missing
-if ! command -v cargo &>/dev/null; then
-    echo "Installing Rust..."
-    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-    # rustup can't change this script's PATH
-    . "$HOME/.cargo/env"
-fi
-
-# Install tree-sitter CLI (needed by nvim-treesitter)
-if ! command -v tree-sitter &>/dev/null; then
-    echo "Installing tree-sitter CLI..."
-    cargo install tree-sitter-cli
-fi
-
-# Install NVM if missing
-if [ ! -d "$HOME/.nvm" ]; then
-    echo "Installing NVM..."
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
-fi
-
 # NOTE: TPM install + tmux plugin bootstrap lives in
 # run_onchange_after_install-tmux-plugins.sh.tmpl, which also runs on a fresh apply.
+# Node, Python, the JDKs and Rust are installed by run_onchange_after_install-mise-tools.sh.tmpl.
 {{ end -}}

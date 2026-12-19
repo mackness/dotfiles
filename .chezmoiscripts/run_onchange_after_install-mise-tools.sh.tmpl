@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+
+# This script re-runs whenever the mise config changes
+# {{ include "dot_config/mise/config.toml" | sha256sum }}
+
+# Install the tool versions listed in ~/.config/mise/config.toml (node, python, java, rust)
+echo "Installing mise tools..."
+mise install

@@ -3,7 +3,6 @@ source $HOME/.zsh/path.zsh
 source $HOME/.zsh/omz.zsh
 source $HOME/.zsh/aliases.zsh
 source $HOME/.zsh/fzf.zsh
-source $HOME/.zsh/lazy-load.zsh
 source $HOME/.zsh/worktree.zsh
 
 # Configure tmux
@@ -13,6 +12,11 @@ fi
 
 # zoxide — directory frecency (powers sesh's zoxide picker; adds `z` / `zi`)
 eval "$(zoxide init zsh)"
+
+# mise — puts the configured node, python, java and rust on PATH and sets JAVA_HOME
+if command -v mise &>/dev/null; then
+  eval "$(mise activate zsh)"
+fi
 
 # direnv — per-directory env vars via .envrc (e.g. a shared build cache dir)
 if command -v direnv &>/dev/null; then

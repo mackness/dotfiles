@@ -1,0 +1,16 @@
+# mise — global tool versions (chezmoi-managed). Applied by `mise install`, which
+# run_onchange_after_install-mise-tools.sh runs whenever this file changes.
+# A project can override these with its own mise.toml.
+
+[tools]
+node = "lts"
+python = "3.14"
+# The first version is the default `java` and JAVA_HOME. Corretto 21 is the
+# project JDK; 25 only runs eclipse.jdt.ls (see nvim's lua/custom/jdk.lua).
+java = ["corretto-21", "corretto-25"]
+# Installed through rustup, which mise sets up if it is missing.
+rust = "stable"
+
+[settings]
+# The global rust above would otherwise override a project's rust-toolchain.toml.
+idiomatic_version_file_enable_tools = ["rust"]

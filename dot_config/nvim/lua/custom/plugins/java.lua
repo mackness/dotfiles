@@ -33,6 +33,8 @@ local function jdtls_bundles()
 end
 
 local function start_jdtls()
+  if not (jdk21 and jdk.jdk25) then return end -- custom.jdk has already warned
+
   local root = vim.fs.root(0, { 'gradlew', 'mvnw', 'settings.gradle', 'pom.xml', '.git' })
   if not root then return end
 

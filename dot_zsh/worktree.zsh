@@ -58,7 +58,8 @@ wt() {
 # wt-pr [repo] <number>
 # wt-pr <pr-url>
 # Check out a pull request's branch into a worktree at <repo>/<branch> ("/" in
-# the branch name becomes "-") and connect to it as a sesh session.
+# the branch name becomes "-") and connect to it as a sesh session. A PR from a
+# fork is checked out as a local branch named pr-<number>.
 # [repo] is a directory name under ~/dev; without it the repo is inferred from
 # the current directory. A PR URL (https://<host>/<owner>/<repo>/pull/<number>)
 # supplies both.
@@ -77,10 +78,19 @@ wt-pr() {
   # Subshell so the cd doesn't leak into the calling shell.
   (
     cd "$repo_dir" || return 1
-    local branch
-    branch=$(gh pr view "$pr" --json headRefName --jq .headRefName)
+    local cross branch
+    IFS=$'\t' read -r cross branch < <(gh pr view "$pr" \
+      --json isCrossRepository,headRefName --jq '[.isCrossRepository, .headRefName] | @tsv')
     [[ -n "$branch" ]] || return 1
-    git fetch origin "$branch" || return 1
+    if [[ $cross == true ]]; then
+      # The head branch lives in a fork, so origin doesn't have it (or has an
+      # unrelated branch of the same name). Fetch the PR ref into pr-<number>.
+      branch=pr-$pr
+      git fetch origin "pull/$pr/head" || return 1
+      git show-ref --verify --quiet "refs/heads/$branch" || git branch "$branch" FETCH_HEAD || return 1
+    else
+      git fetch origin "$branch" || return 1
+    fi
     wt -s "${branch//\//-}" "$branch"
   )
 }

@@ -63,6 +63,14 @@ echo "gitdir: ./.bare" > "$dest/.git"
 # Check out the default branch as the first worktree.
 def=$(git --git-dir="$dest/.bare" symbolic-ref --short HEAD 2>/dev/null)
 def="${def:-master}"
+if ! git --git-dir="$dest/.bare" show-ref --verify --quiet "refs/heads/$def"; then
+  # Empty remote (a brand-new repo): there is no commit to check out, so start
+  # the default branch as an orphan. The first push creates it on origin.
+  git -C "$dest" worktree add --orphan -b "$def" "$def" || exit 1
+  echo "Done: $dest/$def (empty repository)"
+  (( attach )) && exec sesh connect "$dest/$def"
+  exit 0
+fi
 git -C "$dest" worktree add "$def" "$def" || exit 1
 # `clone --bare` copied every remote branch to a local one with no upstream.
 # Track origin on the default branch and drop the rest, so they can't go stale

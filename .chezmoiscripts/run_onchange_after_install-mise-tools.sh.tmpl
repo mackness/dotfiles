@@ -7,3 +7,9 @@ set -euo pipefail
 # Install the tool versions listed in ~/.config/mise/config.toml (node, python, java, rust)
 echo "Installing mise tools..."
 mise install
+{{ if eq .chezmoi.os "darwin" }}
+# The JDKs mise just installed don't trust Zscaler yet, and the run_before
+# script that handles that has already run for this apply. Do it again now so
+# a new JDK works behind Zscaler without a second `chezmoi apply`.
+{{ template "java-zscaler-ca.sh" . }}
+{{- end }}

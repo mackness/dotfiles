@@ -1,16 +1,21 @@
-# mise — global tool versions (chezmoi-managed). Applied by `mise install`, which
-# run_onchange_after_install-mise-tools.sh runs whenever this file changes.
-# A project can override these with its own mise.toml.
+# Global tool versions. `chezmoi apply` runs `mise install` when this file changes.
 
 [tools]
 node = "lts"
 python = "3.14"
-# The first version is the default `java` and JAVA_HOME. Corretto 21 is the
-# project JDK; 25 only runs eclipse.jdt.ls (see nvim's lua/custom/jdk.lua).
+# First entry is the default `java`; 25 only runs jdtls in nvim.
 java = ["corretto-21", "corretto-25"]
-# Installed through rustup, which mise sets up if it is missing.
-rust = "stable"
+rust = { version = "stable", components = "rust-analyzer" }
+zig = "latest"
+# 0.75.4 to 0.76.0 fail mise's provenance check.
+"npm:@earendil-works/pi-coding-agent" = "0.75.3"
+"npm:@fission-ai/openspec" = "1.3.1"
+
+# `mmdc`, for inline diagrams in nvim. puppeteer's install script downloads its browser.
+[tools."npm:@mermaid-js/mermaid-cli"]
+version = "latest"
+allow_builds = ["puppeteer"]
 
 [settings]
-# The global rust above would otherwise override a project's rust-toolchain.toml.
+# Let a project's rust-toolchain.toml override the global rust.
 idiomatic_version_file_enable_tools = ["rust"]

@@ -11,7 +11,8 @@
 -- The directory picker lists, in this order:
 --   1. directories that already have a session, marked "open"
 --   2. every other directory zoxide knows, most used first
---   3. "New worktree in <repo>" for each .bare-layout repo under ~/dev
+--   3. worktrees of the .bare-layout repos under ~/dev that zoxide hasn't seen
+--   4. "New worktree in <repo>" for each .bare-layout repo under ~/dev
 --      (~/dev/<repo>/{.bare,<worktree>/}, as git-get creates them)
 --   A path can also be typed in.
 --
@@ -119,12 +120,24 @@ local function pick(title, placeholder, items)
 end
 
 -- Directories that have an open session (marked "open", with a terminal icon),
--- then the rest from zoxide, then one "new worktree" entry per .bare-layout repo.
+-- then the rest from zoxide, then worktrees zoxide hasn't seen, then one "new
+-- worktree" entry per .bare-layout repo.
 local function pick_dir()
   local sessions = open_sessions()
   local items, closed = {}, {}
-  for _, dir in ipairs(lines({ "zoxide", "query", "-l" })) do
-    if not is_bare_root(dir) then
+  -- zoxide only knows directories a shell has visited, so add every worktree of
+  -- the .bare-layout repos too: one made by `git worktree add` is then listed.
+  local dirs = lines({ "zoxide", "query", "-l" })
+  local worktrees = [[for bare in "$HOME"/dev/*/.bare; do
+    git --git-dir="$bare" worktree list --porcelain; done | sed -n 's/^worktree //p']]
+  for _, dir in ipairs(lines({ "sh", "-c", worktrees })) do
+    if is_dir(dir) then dirs[#dirs + 1] = dir end
+  end
+
+  local seen = {}
+  for _, dir in ipairs(dirs) do
+    if not seen[dir] and not is_bare_root(dir) and basename(dir) ~= ".bare" then
+      seen[dir] = true
       local name = session_name(dir)
       if sessions[name] then
         items[#items + 1] = {

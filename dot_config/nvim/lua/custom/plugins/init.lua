@@ -28,7 +28,27 @@ return {
       'nvim-tree/nvim-web-devicons',
     },
     ft = { 'markdown' },
-    opts = {},
+    opts = {
+      -- The default ('hide') conceals a code block's closing fence line, which
+      -- also hides the diagram snacks.nvim draws under a mermaid block.
+      code = { border = 'thin' },
+    },
+  },
+
+  { -- Draw images and Mermaid diagrams inline in Markdown buffers (Kitty graphics
+    -- protocol). Needs ImageMagick for non-PNG images and `mmdc` for Mermaid.
+    'folke/snacks.nvim',
+    priority = 1000,
+    lazy = false,
+    init = function()
+      -- Rex speaks the Kitty graphics protocol, but snacks only knows terminals by
+      -- name. Have it treat Rex as Ghostty: supported, with inline placement.
+      if vim.env.TERM_PROGRAM == 'rex' then vim.env.SNACKS_GHOSTTY = 'true' end
+    end,
+    ---@type snacks.Config
+    opts = {
+      image = { enabled = true },
+    },
   },
 
   {

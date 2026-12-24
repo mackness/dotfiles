@@ -7,6 +7,8 @@ python = "3.14"
 java = ["corretto-21", "corretto-25"]
 rust = { version = "stable", components = "rust-analyzer" }
 zig = "latest"
+# Zig language server for nvim. Must be the same minor release as zig.
+zls = "latest"
 # 0.75.4 to 0.76.0 fail mise's provenance check.
 "npm:@earendil-works/pi-coding-agent" = "0.75.3"
 "npm:@fission-ai/openspec" = "1.3.1"

@@ -745,6 +745,10 @@ require('lazy').setup({
       })
       vim.lsp.enable 'rust_analyzer'
 
+      -- zls is installed by mise next to zig, not Mason, so the two versions match
+      vim.lsp.config('zls', { capabilities = capabilities })
+      vim.lsp.enable 'zls'
+
 {{ if .isWork }}
       -- pcdl-lsp: PCDL language server config in lsp/pcdl_lsp.lua
       vim.lsp.enable 'pcdl_lsp'

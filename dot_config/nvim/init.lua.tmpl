@@ -671,6 +671,15 @@ require('lazy').setup({
       })
       vim.lsp.enable('ruff')
 
+      -- sourcekit: Swift and Objective-C. Ships with Xcode, so Mason doesn't install it.
+      -- An Xcode project (not a Swift package) also needs a buildServer.json, made once
+      -- in the project root with `xcode-build-server config -scheme <scheme> -project <name>.xcodeproj`.
+      vim.lsp.config('sourcekit', {
+        capabilities = capabilities,
+        filetypes = { 'swift', 'objc', 'objcpp' }, -- not the default c and cpp
+      })
+      vim.lsp.enable('sourcekit')
+
       -- yamlls: Mason name is "yaml-language-server" so it's installed via ensure_installed above
       -- Disable for .j2 template files — they contain << >> and {{ "{{" }} {{ "}}" }} that aren't valid YAML
       vim.lsp.config('yamlls', {
@@ -925,7 +934,7 @@ require('lazy').setup({
       }
     end,
     config = function()
-      local filetypes = { 'bash', 'c', 'diff', 'groovy', 'html', 'java', 'javascript', 'json', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'properties', 'python', 'query', 'rust', 'scala', 'toml', 'tsx', 'typescript', 'vim', 'vimdoc', 'xml', 'yaml' }
+      local filetypes = { 'bash', 'c', 'diff', 'groovy', 'html', 'java', 'javascript', 'json', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'properties', 'python', 'query', 'rust', 'scala', 'swift', 'toml', 'tsx', 'typescript', 'vim', 'vimdoc', 'xml', 'yaml' }
       require('nvim-treesitter').install(filetypes)
       -- pcdl is installed manually via tree-sitter-pcdl/install-nvim.sh
       local all_filetypes = vim.list_extend(vim.deepcopy(filetypes), { 'pcdl' })

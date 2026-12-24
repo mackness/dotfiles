@@ -620,6 +620,7 @@ require('lazy').setup({
           },
         },
         -- rust_analyzer is installed via rustup, not Mason (see config below)
+        -- stylua, ruff and zls are installed by mise (~/.config/mise/config.toml)
 
         vtsls = {},
       }
@@ -634,12 +635,10 @@ require('lazy').setup({
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
         'lua-language-server', -- Lua Language server
-        'stylua', -- Used to format Lua code
         'prettier', -- Used to format Markdown, JS, TS, JSON, etc.
         'markdownlint', -- Used to lint Markdown
         'typos-lsp', -- Spell checking LSP (Mason name differs from lspconfig name)
         'yaml-language-server', -- YAML LSP (Mason name differs from lspconfig name)
-        'ruff', -- Python linter/formatter LSP
         -- Java: jdtls is started by nvim-jdtls (lua/custom/plugins/java.lua), not vim.lsp.enable
         -- 'jdtls', TEMP: Mason registry URL 404s; using brew jdtls until upstream fixes it
         'java-debug-adapter', -- jdtls bundle: debugging

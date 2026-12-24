@@ -9,6 +9,10 @@ rust = { version = "stable", components = "rust-analyzer" }
 zig = "latest"
 # Zig language server for nvim. Must be the same minor release as zig.
 zls = "latest"
+# Used by nvim and from the shell, so both run the same version.
+uv = "latest"
+stylua = "latest"
+ruff = "latest"
 # 0.75.4 to 0.76.0 fail mise's provenance check.
 "npm:@earendil-works/pi-coding-agent" = "0.75.3"
 "npm:@fission-ai/openspec" = "1.3.1"

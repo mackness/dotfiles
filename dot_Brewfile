@@ -1,0 +1,54 @@
+# Homebrew packages. `chezmoi apply` runs `brew bundle` when this file changes.
+
+# CLI tools
+brew "tmux"
+brew "fzf"
+brew "bat"
+brew "ripgrep"
+brew "tree"
+brew "starship"
+brew "neovim"
+brew "gh"
+brew "lazygit"
+brew "tree-sitter-cli" # needed by nvim-treesitter
+
+# Converts images for inline display in nvim (snacks.nvim image module)
+brew "imagemagick"
+
+# Lets sourcekit-lsp (Swift, in nvim) understand Xcode projects
+brew "xcode-build-server"
+
+# Lua linter for this repo (.scripts/lua-lint). stylua, the formatter, comes from mise.
+brew "luacheck"
+
+# Tmux session manager
+brew "tmuxinator"
+brew "sesh"
+
+# Directory jumper (powers sesh's zoxide picker)
+brew "zoxide"
+
+# Per-directory environment variables (e.g. shared build caches across worktrees)
+brew "direnv"
+
+# Tool version manager (node, python, java, rust); versions are in ~/.config/mise/config.toml
+brew "mise"
+
+# Terminal
+cask "rex-app"
+
+# Launcher
+cask "raycast"
+
+# Password manager
+cask "1password"
+
+# Browser
+cask "google-chrome"
+
+# Fonts
+cask "font-jetbrains-mono-nerd-font"
+
+# Scala/Coursier
+tap "coursier/formulas"
+brew "coursier/formulas/coursier"

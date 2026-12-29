@@ -51,4 +51,5 @@ cask "font-jetbrains-mono-nerd-font"
 
 # Scala/Coursier
 tap "coursier/formulas"
-brew "coursier/formulas/coursier"
+# Not an official tap, so Homebrew needs it trusted. This trusts only this formula.
+brew "coursier/formulas/coursier", trusted: true

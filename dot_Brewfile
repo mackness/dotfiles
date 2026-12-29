@@ -31,6 +31,9 @@ brew "zoxide"
 # Per-directory environment variables (e.g. shared build caches across worktrees)
 brew "direnv"
 
+# Dotfile manager. The README's install command only downloads a copy into ./bin.
+brew "chezmoi"
+
 # Tool version manager (node, python, java, rust); versions are in ~/.config/mise/config.toml
 brew "mise"
 

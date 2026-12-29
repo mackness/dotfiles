@@ -33,6 +33,7 @@ The first run asks a few setup questions, then installs:
 | luacheck                 | Homebrew                  | Lints the Lua in this repo                                                          |
 | ImageMagick              | Homebrew                  | Converts images for inline display in Neovim                                        |
 | xcode-build-server       | Homebrew                  | Lets the Swift language server understand Xcode projects                            |
+| chezmoi                  | Homebrew                  | Dotfile manager; puts `chezmoi` on the PATH after the first run                     |
 | mise                     | Homebrew                  | Tool version manager; versions are listed in `~/.config/mise/config.toml`           |
 | Node (LTS)               | mise                      | JavaScript runtime                                                                  |
 | Python 3.14              | mise                      | Python runtime                                                                      |

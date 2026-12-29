@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+
+{{ if eq .chezmoi.os "darwin" -}}
+# MonoLisa is a paid font, so it comes from a private repo instead of the Brewfile.
+# Runs on every apply and does nothing once the font is installed.
+fonts="$HOME/Library/Fonts"
+compgen -G "$fonts/MonoLisa-*" >/dev/null && exit 0
+
+{{ template "brew-shellenv.sh" . }}
+# Log in during the apply when someone is at the terminal, so one run is enough
+if [[ -t 0 ]] && ! gh auth status --hostname github.com &>/dev/null; then
+    echo "Log in to GitHub to install the MonoLisa font:"
+    gh auth login --hostname github.com --git-protocol https --web || true
+fi
+
+mkdir -p "$fonts"
+if ! gh api repos/mackness/fonts/tarball 2>/dev/null | tar -xz -C "$fonts" --strip-components 2 '*/MonoLisa' 2>/dev/null; then
+    echo "MonoLisa font not installed: run \`gh auth login\`, then \`chezmoi apply\`"
+    exit 0
+fi
+
+# Rex keeps its terminal font in the app's preferences, not in ~/.config/rex
+defaults write com.superlogical.rex Workspace.terminalFontName -string MonoLisa
+{{ end -}}

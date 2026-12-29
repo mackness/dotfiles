@@ -54,6 +54,7 @@ The first run asks a few setup questions, then installs:
 | Google Chrome            | Homebrew cask             | Browser                                                                             |
 | Tailscale                | Homebrew cask             | Mesh VPN                                                                            |
 | JetBrains Mono Nerd Font | Homebrew cask             | Terminal font                                                                       |
+| MonoLisa                 | Private repo, with `gh`   | Paid font; installed on the first apply after `gh auth login`                       |
 | Oh My Zsh                | Its install script        | Zsh framework, with the `zsh-autosuggestions` and `zsh-syntax-highlighting` plugins |
 | TPM and tmux plugins     | `git clone`, then TPM     | Tmux plugin manager and the plugins in `.tmux.conf`                                 |
 

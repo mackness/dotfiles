@@ -37,6 +37,9 @@ brew "chezmoi"
 # Tool version manager (node, python, java, rust); versions are in ~/.config/mise/config.toml
 brew "mise"
 
+# Coding agent
+cask "claude-code"
+
 # Terminal
 cask "rex-app"
 

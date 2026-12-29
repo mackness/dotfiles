@@ -47,6 +47,7 @@ The first run asks a few setup questions, then installs:
 | Mermaid CLI              | mise, through npm         | Renders diagrams inline in Neovim                                                   |
 | Pi, OpenSpec             | mise, through npm         | Coding agent and spec-driven development CLI                                        |
 | Coursier                 | Homebrew, then `cs setup` | Scala toolchain                                                                     |
+| Claude Code              | Homebrew cask             | Coding agent                                                                        |
 | Rex                      | Homebrew cask             | Terminal                                                                            |
 | Raycast                  | Homebrew cask             | Launcher                                                                            |
 | 1Password                | Homebrew cask             | Password manager                                                                    |

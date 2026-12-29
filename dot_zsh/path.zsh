@@ -8,6 +8,10 @@ typeset -U path PATH
 prepend() { [[ -d "$1" ]] && path=("$1" $path) }
 append()  { [[ -d "$1" ]] && path=($path "$1") }
 
+# Homebrew, after the system directories. A no-op where /etc/paths.d already adds it.
+append "/opt/homebrew/bin"
+append "/opt/homebrew/sbin"
+
 # Personal scripts (chezmoi source: dot_local/bin)
 prepend "$HOME/.local/bin"
 

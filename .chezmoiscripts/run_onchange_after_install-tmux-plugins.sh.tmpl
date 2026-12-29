@@ -4,6 +4,7 @@ set -euo pipefail
 # This script re-runs whenever .tmux.conf changes
 # {{ include "dot_tmux.conf" | sha256sum }}
 
+{{ template "brew-shellenv.sh" . }}
 # Install TPM if missing
 if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
     echo "Installing TPM..."

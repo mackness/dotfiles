@@ -3,6 +3,12 @@ set -euo pipefail
 
 {{ if eq .chezmoi.os "darwin" -}}
 
+# Install Homebrew if missing. Its installer asks for the sudo password.
+if [[ ! -x /opt/homebrew/bin/brew && ! -x /usr/local/bin/brew ]]; then
+    echo "Installing Homebrew..."
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+{{ template "brew-shellenv.sh" . }}
 # Install packages via Brewfile
 brew bundle --file=/dev/stdin <<EOF
 # CLI tools

@@ -46,6 +46,9 @@ cask "1password"
 # Browser
 cask "google-chrome"
 
+# VPN
+cask "tailscale-app"
+
 # Fonts
 cask "font-jetbrains-mono-nerd-font"
 

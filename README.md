@@ -30,15 +30,25 @@ The first run asks a few setup questions, then installs:
 | Starship                 | Homebrew                  | Shell prompt                                                                        |
 | GitHub CLI, Lazygit      | Homebrew                  | GitHub from the command line and a terminal UI for Git                              |
 | tree-sitter CLI          | Homebrew                  | Needed by nvim-treesitter                                                           |
-| StyLua, luacheck         | Homebrew                  | Format and lint the Lua in this repo                                                |
+| luacheck                 | Homebrew                  | Lints the Lua in this repo                                                          |
+| ImageMagick              | Homebrew                  | Converts images for inline display in Neovim                                        |
+| xcode-build-server       | Homebrew                  | Lets the Swift language server understand Xcode projects                            |
 | mise                     | Homebrew                  | Tool version manager; versions are listed in `~/.config/mise/config.toml`           |
 | Node (LTS)               | mise                      | JavaScript runtime                                                                  |
 | Python 3.14              | mise                      | Python runtime                                                                      |
 | Amazon Corretto 21       | mise                      | Default JDK, used for projects                                                      |
 | Amazon Corretto 25       | mise                      | JDK that runs the Java language server                                              |
-| Rust (stable)            | mise, through rustup      | Rust toolchain                                                                      |
+| Rust (stable)            | mise, through rustup      | Rust toolchain, with rust-analyzer                                                  |
+| Zig, ZLS                 | mise                      | Zig toolchain and its language server                                               |
+| uv                       | mise                      | Python package manager; runs the Python debugger in Neovim                          |
+| StyLua                   | mise                      | Formats Lua, in this repo and in Neovim                                             |
+| Ruff                     | mise                      | Python linter and formatter                                                         |
+| Mermaid CLI              | mise, through npm         | Renders diagrams inline in Neovim                                                   |
+| Pi, OpenSpec             | mise, through npm         | Coding agent and spec-driven development CLI                                        |
 | Coursier                 | Homebrew, then `cs setup` | Scala toolchain                                                                     |
 | Rex                      | Homebrew cask             | Terminal                                                                            |
+| Raycast                  | Homebrew cask             | Launcher                                                                            |
+| 1Password                | Homebrew cask             | Password manager                                                                    |
 | JetBrains Mono Nerd Font | Homebrew cask             | Terminal font                                                                       |
 | Oh My Zsh                | Its install script        | Zsh framework, with the `zsh-autosuggestions` and `zsh-syntax-highlighting` plugins |
 | TPM and tmux plugins     | `git clone`, then TPM     | Tmux plugin manager and the plugins in `.tmux.conf`                                 |

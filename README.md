@@ -49,6 +49,7 @@ The first run asks a few setup questions, then installs:
 | Rex                      | Homebrew cask             | Terminal                                                                            |
 | Raycast                  | Homebrew cask             | Launcher                                                                            |
 | 1Password                | Homebrew cask             | Password manager                                                                    |
+| Google Chrome            | Homebrew cask             | Browser                                                                             |
 | JetBrains Mono Nerd Font | Homebrew cask             | Terminal font                                                                       |
 | Oh My Zsh                | Its install script        | Zsh framework, with the `zsh-autosuggestions` and `zsh-syntax-highlighting` plugins |
 | TPM and tmux plugins     | `git clone`, then TPM     | Tmux plugin manager and the plugins in `.tmux.conf`                                 |

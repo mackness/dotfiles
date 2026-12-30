@@ -20,6 +20,10 @@ rex.bind("ctrl+space>j", "pane.focus", { direction = "down" })
 rex.bind("ctrl+space>k", "pane.focus", { direction = "up" })
 rex.bind("ctrl+space>l", "pane.focus", { direction = "right" })
 
+-- Back and forward through visited panes, like vim's ctrl+o and ctrl+i
+rex.bind("ctrl+space>o", "client.navigate.back")
+rex.bind("ctrl+space>i", "client.navigate.forward")
+
 -- Pane resize
 rex.bind("ctrl+space>shift+up", "pane.resize", { amount = 5, direction = "up" })
 rex.bind("ctrl+space>shift+down", "pane.resize", { amount = 5, direction = "down" })

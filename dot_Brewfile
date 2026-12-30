@@ -11,6 +11,7 @@ brew "neovim"
 brew "gh"
 brew "lazygit"
 brew "tree-sitter-cli" # needed by nvim-treesitter
+brew "nushell"
 
 # Converts images for inline display in nvim (snacks.nvim image module)
 brew "imagemagick"

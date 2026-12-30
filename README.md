@@ -28,6 +28,7 @@ The first run asks a few setup questions, then installs:
 | fzf, bat, ripgrep, tree  | Homebrew                  | Search and file viewing                                                             |
 | zoxide, direnv           | Homebrew                  | Directory jumping and per-directory environment variables                           |
 | Starship                 | Homebrew                  | Shell prompt                                                                        |
+| Nushell                  | Homebrew                  | Shell with structured data; run it with `nu`                                        |
 | GitHub CLI, Lazygit      | Homebrew                  | GitHub from the command line and a terminal UI for Git                              |
 | tree-sitter CLI          | Homebrew                  | Needed by nvim-treesitter                                                           |
 | luacheck                 | Homebrew                  | Lints the Lua in this repo                                                          |

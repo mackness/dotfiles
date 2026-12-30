@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Set up sourcekit-lsp for a Ghostty worktree: clean-builds the macOS app and
+# feeds the build log to xcode-build-server, which writes macos/buildServer.json
+# and macos/.compile. Restart the LSP afterwards.
+# Usage: ghostty-lsp-setup     # run from anywhere inside the worktree
+# Re-run when Swift files are added or removed. The build must be clean: an
+# incremental build prints no compile commands for xcode-build-server to read.
+set -o pipefail
+
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root/macos" || exit 1
+
+# Same xcodebuild invocation as macos/build.nu (env -i strips Nix variables).
+env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin \
+  xcodebuild -project Ghostty.xcodeproj -scheme Ghostty -configuration Debug \
+  SYMROOT="$PWD/build" clean build | xcode-build-server parse -a

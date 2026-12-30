@@ -24,6 +24,9 @@ rex.bind("ctrl+space>l", "pane.focus", { direction = "right" })
 rex.bind("ctrl+space>o", "client.navigate.back")
 rex.bind("ctrl+space>i", "client.navigate.forward")
 
+-- Copy mode
+rex.bind("ctrl+space>[", "pane.copy_mode.enter")
+
 -- Pane resize
 rex.bind("ctrl+space>shift+up", "pane.resize", { amount = 5, direction = "up" })
 rex.bind("ctrl+space>shift+down", "pane.resize", { amount = 5, direction = "down" })

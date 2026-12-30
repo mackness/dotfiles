@@ -13,4 +13,4 @@ cd "$root/macos" || exit 1
 # Same xcodebuild invocation as macos/build.nu (env -i strips Nix variables).
 env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin \
   xcodebuild -project Ghostty.xcodeproj -scheme Ghostty -configuration Debug \
-  SYMROOT="$PWD/build" clean build | xcode-build-server parse -a
+  SYMROOT="$PWD/build" clean build-for-testing | xcode-build-server parse -a
